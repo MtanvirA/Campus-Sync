@@ -1,1 +1,123 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>My profile | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><main class="page-shell narrow-shell"><div class="page-header dashboard-intro"><div><p class="eyebrow">Account settings</p><h1>My profile</h1><p>Review your student information.</p></div><a class="button secondary-button" href="dashboard.html">Back</a></div><form class="stack-form"><label for="profile-name">Full name<input id="profile-name" value="Nafis Ahmed"></label><label for="profile-id">Student ID<input id="profile-id" value="2302015" readonly></label><label for="profile-email">University email<input id="profile-email" type="email" value="nafis.ahmed@pstu.ac.bd"></label><label for="profile-section">Batch and section<input id="profile-section" value="CSE 10th Batch · Section A" readonly></label><button class="button" type="button" onclick="this.textContent='Changes saved'">Save changes</button></form></main><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My profile | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <main class="page-shell narrow-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Account settings</p>
+        <h1>My profile</h1>
+        <p>Review your student information and manage contact details.</p>
+      </div>
+      <a class="button secondary-button" href="dashboard.html">Back</a>
+    </div>
+
+    <div id="profile-status-msg" style="display:none; padding:10px 14px; border-radius:6px; font-size:13px; margin-bottom:16px;"></div>
+
+    <form class="stack-form" id="student-profile-form">
+      <label for="profile-name">Full name
+        <input id="profile-name" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
+      </label>
+      <label for="profile-id">Student ID
+        <input id="profile-id" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
+      </label>
+      <label for="profile-email">University email
+        <input id="profile-email" type="email" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
+      </label>
+      <label for="profile-section">Batch and section
+        <input id="profile-section" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
+      </label>
+      <label for="profile-phone">Phone number
+        <input id="profile-phone" type="tel" placeholder="+880 1700 000 000">
+      </label>
+      <button class="button" type="submit" id="save-profile-btn">Save changes</button>
+    </form>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/student-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole(["Student", "ClassRepresentative"]);
+        if (!authorized) return;
+      }
+      const nameInput = document.getElementById("profile-name");
+      const idInput = document.getElementById("profile-id");
+      const emailInput = document.getElementById("profile-email");
+      const secInput = document.getElementById("profile-section");
+      const phoneInput = document.getElementById("profile-phone");
+      const saveBtn = document.getElementById("save-profile-btn");
+      const msgBox = document.getElementById("profile-status-msg");
+      const form = document.getElementById("student-profile-form");
+
+      function showMessage(text, isError = false) {
+        msgBox.textContent = text;
+        msgBox.style.display = "block";
+        if (isError) {
+          msgBox.style.background = "#fef2f2";
+          msgBox.style.color = "#991b1b";
+          msgBox.style.border = "1px solid #f87171";
+        } else {
+          msgBox.style.background = "#f0fdf4";
+          msgBox.style.color = "#166534";
+          msgBox.style.border = "1px solid #86efac";
+        }
+      }
+
+      async function loadProfile() {
+        try {
+          const res = await window.StudentApi.getProfile();
+          const p = res && res.data ? res.data : res;
+          if (p) {
+            nameInput.value = p.fullName || "";
+            idInput.value = p.studentIdNumber || "N/A";
+            emailInput.value = p.email || "";
+            secInput.value = `${p.batch || ''} · ${p.sectionName || ''} (${p.departmentName || ''})`;
+            phoneInput.value = p.phoneNumber || "";
+          }
+        } catch (err) {
+          showMessage("Failed to load profile data from server: " + (err.message || 'Error'), true);
+        }
+      }
+
+      if (form) {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Saving...";
+          msgBox.style.display = "none";
+
+          try {
+            const phone = phoneInput.value.trim();
+            const res = await window.StudentApi.updateProfile({ phoneNumber: phone });
+            showMessage("✓ Profile contact details updated successfully.");
+            saveBtn.textContent = "Changes saved";
+            setTimeout(() => {
+              saveBtn.disabled = false;
+              saveBtn.textContent = "Save changes";
+            }, 2500);
+          } catch (err) {
+            showMessage("Failed to save changes: " + (err.message || 'Server error'), true);
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save changes";
+          }
+        });
+      }
+
+      await loadProfile();
+    });
+  </script>
+</body>
+</html>

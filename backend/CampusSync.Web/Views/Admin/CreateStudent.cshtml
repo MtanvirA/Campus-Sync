@@ -1,0 +1,84 @@
+@model CampusSync.Web.ViewModels.StudentCreateViewModel
+@{
+    ViewData["Title"] = "Register Student";
+}
+
+<div class="container py-4">
+    <div class="mb-4 pb-2 border-bottom">
+        <h2 class="fw-bold mb-0">Register New Student</h2>
+        <p class="text-muted mb-0">Creates an authenticated student account and academic profile atomically in a transaction (BR-07)</p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm p-4">
+                <form asp-action="CreateStudent" method="post" asp-antiforgery="true">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-semibold"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-7">
+                            <label asp-for="FullName" class="form-label fw-semibold"></label>
+                            <input asp-for="FullName" class="form-control" placeholder="e.g. Nafis Ahmed" autofocus />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="StudentIdNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="StudentIdNumber" class="form-control" placeholder="e.g. 2102001" />
+                            <span asp-validation-for="StudentIdNumber" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" placeholder="nafis.ahmed@pstu.ac.bd" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" class="form-control" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DepartmentId" class="form-label fw-semibold"></label>
+                        <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select">
+                            <option value="">Select Department...</option>
+                        </select>
+                        <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="SemesterId" class="form-label fw-semibold"></label>
+                            <select asp-for="SemesterId" asp-items="Model.Semesters" class="form-select">
+                                <option value="">Select Semester...</option>
+                            </select>
+                            <span asp-validation-for="SemesterId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SectionId" class="form-label fw-semibold"></label>
+                            <select asp-for="SectionId" asp-items="Model.Sections" class="form-select">
+                                <option value="">Select Section...</option>
+                            </select>
+                            <span asp-validation-for="SectionId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="EnrollmentSession" class="form-label fw-semibold"></label>
+                        <input asp-for="EnrollmentSession" class="form-control" placeholder="e.g. 2021-2022" />
+                        <span asp-validation-for="EnrollmentSession" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Students" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Register Student</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

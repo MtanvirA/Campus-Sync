@@ -1,1 +1,117 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>My profile | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><main class="page-shell narrow-shell"><div class="page-header dashboard-intro"><div><p class="eyebrow">Account settings</p><h1>My profile</h1><p>Keep your department contact details current.</p></div><a class="button secondary-button" href="dashboard.html">Back</a></div><form class="stack-form"><label for="profile-name">Full name<input id="profile-name" value="Dr. Ayesha Rahman"></label><label for="profile-email">University email<input id="profile-email" type="email" value="ayesha.rahman@pstu.ac.bd"></label><label for="profile-department">Department<input id="profile-department" value="Computer Science &amp; Engineering"></label><label for="profile-phone">Phone number<input id="profile-phone" value="+880 1700 000 000"></label><button class="button" type="button" onclick="this.textContent='Changes saved'">Save changes</button></form></main><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My profile | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <main class="page-shell narrow-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Account settings</p>
+        <h1>My profile</h1>
+        <p>Keep your department contact details current.</p>
+      </div>
+      <a class="button secondary-button" href="dashboard.html">Back</a>
+    </div>
+
+    <form class="stack-form" id="teacher-profile-form">
+      <label for="profile-name">Full name
+        <input id="profile-name" readonly style="background:var(--color-bg-secondary); cursor:not-allowed;">
+      </label>
+      <label for="profile-email">University email
+        <input id="profile-email" type="email" readonly style="background:var(--color-bg-secondary); cursor:not-allowed;">
+      </label>
+      <label for="profile-designation">Designation
+        <input id="profile-designation" readonly style="background:var(--color-bg-secondary); cursor:not-allowed;">
+      </label>
+      <label for="profile-department">Department
+        <input id="profile-department" readonly style="background:var(--color-bg-secondary); cursor:not-allowed;">
+      </label>
+      <label for="profile-phone">Phone number
+        <input id="profile-phone" placeholder="+880 1700 000 000">
+      </label>
+      <label for="profile-room">Office Room / Facility
+        <input id="profile-room" placeholder="e.g. Room 402, Academic Complex">
+      </label>
+      <div style="display:flex; align-items:center; gap:12px; margin-top:12px;">
+        <button class="button" type="submit" id="btn-save-profile">Save changes</button>
+        <span id="profile-save-msg" style="font-size:13px; font-weight:600;"></span>
+      </div>
+    </form>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/teacher-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth && window.Auth.requireRole) {
+        const isTeacher = await window.Auth.requireRole("Teacher");
+        if (!isTeacher) return;
+      }
+
+      const form = document.getElementById("teacher-profile-form");
+      const nameInput = document.getElementById("profile-name");
+      const emailInput = document.getElementById("profile-email");
+      const desigInput = document.getElementById("profile-designation");
+      const deptInput = document.getElementById("profile-department");
+      const phoneInput = document.getElementById("profile-phone");
+      const roomInput = document.getElementById("profile-room");
+      const msgEl = document.getElementById("profile-save-msg");
+      const saveBtn = document.getElementById("btn-save-profile");
+
+      async function loadProfile() {
+        try {
+          const profile = await window.TeacherApi.getProfile();
+          if (profile) {
+            nameInput.value = profile.fullName || "";
+            emailInput.value = profile.email || "";
+            desigInput.value = profile.designation || "";
+            deptInput.value = profile.departmentName || "";
+            phoneInput.value = profile.phoneNumber || "";
+            roomInput.value = profile.roomNumber || "";
+          }
+        } catch (err) {
+          console.error("Failed to load teacher profile:", err);
+        }
+      }
+
+      if (form) {
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Saving...";
+          msgEl.textContent = "";
+
+          try {
+            const res = await window.TeacherApi.updateProfile(
+              phoneInput.value.trim(),
+              roomInput.value.trim()
+            );
+
+            msgEl.textContent = "✓ Changes saved successfully.";
+            msgEl.style.color = "var(--color-success, #16a34a)";
+            setTimeout(() => { msgEl.textContent = ""; }, 4000);
+          } catch (err) {
+            msgEl.textContent = `Error: ${err.message}`;
+            msgEl.style.color = "var(--color-danger, #ef4444)";
+          } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save changes";
+          }
+        });
+      }
+
+      await loadProfile();
+    });
+  </script>
+</body>
+</html>

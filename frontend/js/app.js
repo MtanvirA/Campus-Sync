@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", async () => {
-  refreshLocalStyles();
   const loginForm = document.querySelector("[data-login-form]");
   const emailInput = document.querySelector("#email");
   const passwordInput = document.querySelector("#password");
@@ -74,12 +73,3 @@ document.addEventListener("DOMContentLoaded", async () => {
     message.className = "form-message form-message-error";
   });
 });
-
-function refreshLocalStyles() {
-  document.querySelectorAll('link[rel="stylesheet"]').forEach((stylesheet) => {
-    if (!stylesheet.href.startsWith(window.location.origin)) return;
-    const url = new URL(stylesheet.href);
-    url.searchParams.set("v", "campus-sync-ui-20261002-5");
-    stylesheet.href = url.toString();
-  });
-}

@@ -25,7 +25,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #c4d9f4; border-c
 .card-header h2::before { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-primary); background: var(--color-primary-soft); content: "✦"; font-size: 9px; transition: color .2s ease, background-color .2s ease, transform .2s ease; }
 .dashboard-card:hover .card-header h2::before { color: #fff; background: var(--color-primary); transform: rotate(12deg); }
 .card-header p { margin: 4px 0 0; color: var(--color-text-muted); font-size: 11px; }
-.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.dashboard-card { min-width: 0; overflow-x: clip; }
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.table-wrap:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .data-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 12px; }
 .data-table th { padding: 10px 12px; color: var(--color-text-muted); border-bottom: 1px solid var(--color-border); font-size: 10px; font-weight: 700; letter-spacing: .05em; text-align: left; text-transform: uppercase; white-space: nowrap; }
 .data-table td { padding: 12px; border-bottom: 1px solid #edf0f4; color: var(--color-text-secondary); vertical-align: middle; white-space: nowrap; }
@@ -40,7 +42,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #c4d9f4; border-c
 .status-badge.warning, .status-badge.pending, .status-badge.unread { color: var(--color-warning); background: var(--color-warning-soft); border: 1px solid rgba(133, 77, 14, 0.16); }
 .status-badge.danger, .status-badge.declined, .status-badge.cancelled, .status-badge.released, .status-badge.overdue, .status-badge.inactive { color: var(--color-danger); background: var(--color-danger-soft); border: 1px solid rgba(153, 27, 27, 0.16); }
 .status-badge.info { color: var(--color-info); background: var(--color-info-soft); border: 1px solid rgba(30, 64, 175, 0.16); }
+.status-badge.primary { color: var(--color-primary); background: var(--color-primary-soft); border: 1px solid rgba(15, 23, 42, 0.16); }
 .status-badge.read { color: var(--color-text-muted); background: var(--color-background); border: 1px solid var(--color-border); }
+.spinner { width: 22px; height: 22px; border: 2px solid var(--color-border); border-top-color: var(--color-primary); border-radius: 50%; animation: cs-spin .7s linear infinite; }
+@keyframes cs-spin { to { transform: rotate(360deg); } }
 .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .status-dot.status-dot-success { background: var(--color-success); }
 .status-dot.status-dot-warning { background: var(--color-warning); }
@@ -61,9 +66,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #c4d9f4; border-c
 .dashboard-intro { margin-bottom: 24px; }
 .dashboard-intro h1 { margin: 0 0 5px; }
 .dashboard-intro p { margin: 0; color: var(--color-text-secondary); }
-.deadline-banner { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 18px; padding: 13px 16px; border: 1px solid #ecdcb8; border-radius: var(--radius-card); color: #805a1c; background: #fffaf0; font-size: 12px; }
+.deadline-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 15px; max-width: 100%; margin-bottom: 18px; padding: 13px 16px; border: 1px solid #ecdcb8; border-radius: var(--radius-card); color: #805a1c; background: #fffaf0; font-size: 12px; }
+.deadline-banner > div:first-child { display: flex; align-items: flex-start; gap: 8px; flex: 1 1 260px; min-width: 0; line-height: 1.5; }
 .deadline-banner strong { color: #60410f; }
-.deadline-banner span { display: flex; align-items: center; gap: 8px; }
+.deadline-banner span { display: inline; }
+.deadline-banner .status-dot { flex-shrink: 0; margin-top: 5px; }
 .data-table .row-action { color: var(--color-primary); font-size: 11px; font-weight: 700; text-decoration: none; }
 .data-table .row-action:hover { text-decoration: underline; }
 .data-table .button { padding: 5px 8px; font-size: 10px; }
@@ -79,7 +86,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #c4d9f4; border-c
 .reservation-fields select:disabled { color: var(--color-text-muted); background: #f5f6f7; cursor: not-allowed; }
 .reservation-confirmation { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 12px; }
 .reservation-confirmation button:disabled { opacity: .5; cursor: not-allowed; }
-.modern-dialog { max-width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--color-border); border-radius: var(--radius-modal); padding: 24px; color: var(--color-text); background: var(--color-surface); box-shadow: var(--shadow-modal); }
+.modern-dialog { max-width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--color-border); border-radius: var(--radius-modal); padding: 24px; color: var(--color-text); background: var(--color-surface); box-shadow: var(--shadow-modal); }
 .modern-dialog::backdrop { background: rgb(15 23 42 / .45); backdrop-filter: blur(4px); }
 .modern-dialog h2 { margin: 0 0 8px; font-size: 16px; }
 .modern-dialog p { margin: 0 0 20px; color: var(--color-text-secondary); font-size: 13px; line-height: 1.45; }
@@ -106,7 +113,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #c4d9f4; border-c
 .mobile-menu-button { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
 @media (max-width: 800px) { .deadline-banner { align-items: flex-start; flex-direction: column; } }
-@media (max-width: 560px) { .mobile-menu-button { display: inline-flex; } .profile-menu { min-width: 0; } .sidebar { position: absolute; z-index: 10; display: none; height: calc(100vh - 65px); } .sidebar.is-open { display: flex; width: 220px; flex-basis: 220px; } .sidebar.is-open .sidebar-label, .sidebar.is-open .sidebar-link span { display: inline; } .sidebar.is-open .sidebar-link { justify-content: flex-start; } }
+@media (max-width: 560px) { .mobile-menu-button { display: inline-flex; } .profile-menu { min-width: 0; } .sidebar { position: absolute; z-index: 60; display: none; height: calc(100vh - 65px); } .sidebar.is-open { display: flex; width: 220px; flex-basis: 220px; } .sidebar.is-open .sidebar-label, .sidebar.is-open .sidebar-link span { display: inline; } .sidebar.is-open .sidebar-link { justify-content: flex-start; } }
 @media (max-width: 900px) { .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dashboard-grid { grid-template-columns: 1fr; } .content-container { width: min(100% - 32px, 760px); } }
 @media (max-width: 600px) { .summary-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .summary-card { padding: 13px; } .summary-value { font-size: 21px; } .summary-label { font-size: 11px; } .card-header { align-items: flex-start; flex-direction: column; } .card-header > .quick-actions { width: 100%; } .card-header select { width: 100%; } .dashboard-card { padding: 14px; } }
 @media (max-width: 800px) { .reservation-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

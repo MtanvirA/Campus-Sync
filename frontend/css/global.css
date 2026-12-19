@@ -20,7 +20,8 @@ h1 { font-size: var(--type-xl); letter-spacing: -0.03em; }
 h2 { font-size: var(--type-md); }
 h3 { font-size: var(--type-body); }
 button, input, select, textarea { font: inherit; }
-:where(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+:where(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.data-table, .summary-value { font-variant-numeric: tabular-nums; }
 input:user-valid, select:user-valid, textarea:user-valid { border-color: var(--color-success); }
 input:user-invalid:not(:placeholder-shown), select:user-invalid, textarea:user-invalid:not(:placeholder-shown) { border-color: var(--color-danger); }
 .text-muted { color: var(--color-text-muted) !important; }
@@ -83,6 +84,8 @@ input:user-invalid:not(:placeholder-shown), select:user-invalid, textarea:user-i
 .auth-page { min-height: 100vh; background: #f7f9fc; }
 .auth-layout { display: grid; grid-template-columns: minmax(340px, .85fr) minmax(440px, 1.15fr); min-height: 100vh; }
 .auth-aside { display: flex; flex-direction: column; justify-content: space-between; padding: 44px 12%; color: #dbe6f4; background: #17263b; }
+.auth-aside .eyebrow { color: #9fc3e9; }
+.auth-aside h1 span { color: #9fc3e9; }
 .brand-on-dark { color: #fff; }
 .brand-on-dark .brand-name span { color: #9fc3e9; }
 .auth-aside h1 { margin: 28px 0 16px; color: #fff; font-size: clamp(2.4rem, 4vw, 4rem); letter-spacing: -.05em; }
@@ -101,6 +104,10 @@ input:user-invalid:not(:placeholder-shown), select:user-invalid, textarea:user-i
 .button-full { width: 100%; margin-top: 5px; }
 .form-message { min-height: 17px; margin: 0; font-size: 11px; }
 .form-message-error { color: var(--color-danger); }
+.form-message-info { color: var(--color-info); }
+.form-message-success { color: var(--color-success); }
+.visually-hidden:where(:not(:focus-within, :active)) { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 200; padding: 8px 12px; border-radius: var(--radius-control); color: #fff; background: var(--color-primary); font-size: 12px; font-weight: 600; text-decoration: none; }
 .demo-hint { display: grid; gap: 5px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 11px; }
 .demo-hint strong { color: var(--color-text-secondary); font-size: 11px; }
 .demo-hint select { width: auto; padding: 0; border: 0; color: var(--color-primary); background: transparent; font-size: 11px; }

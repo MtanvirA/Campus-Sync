@@ -1,1 +1,243 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Class notices | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><header class="topbar"><div class="topbar-inner"><button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button><a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a><div class="topbar-actions"><button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button><div class="profile-menu"><span class="profile-avatar" data-user-avatar>RH</span><span class="profile-info"><strong class="profile-name" data-user-name>Rafiul Hasan</strong><span class="profile-role" data-user-role>Class Representative</span></span></div></div></div></header><div class="app-layout"><aside class="sidebar"><div class="sidebar-section"><p class="sidebar-label">Class workspace</p><nav class="sidebar-nav"><a class="sidebar-link" href="dashboard.html"><i>◼</i><span>Overview</span></a><a class="sidebar-link" href="schedule.html"><i>≡</i><span>Class schedule</span></a><a class="sidebar-link active" href="notices.html"><i>!</i><span>Class notices</span></a><a class="sidebar-link" href="notifications.html"><i>◉</i><span>Notifications</span></a></nav></div></aside><main class="main-content"><div class="content-container"><div class="page-header dashboard-intro"><div><p class="eyebrow">Class representative workspace</p><h1>Class notices</h1><p>Publish updates for CSE 10th Batch, Section A.</p></div></div><div class="dashboard-grid"><section class="dashboard-card"><div class="card-header"><div><h2>Write a notice</h2><p>Only your represented section will receive this update.</p></div></div><form class="stack-form" data-notice-form><label for="notice-title">Notice title<input id="notice-title" name="title" placeholder="e.g. Project proposal submission" required></label><label for="notice-body">Message<textarea id="notice-body" name="body" rows="5" placeholder="Write a clear update for your classmates" required></textarea></label><button class="button" type="submit">Publish notice</button><p class="form-message" data-notice-message role="status"></p></form></section><section class="dashboard-card"><div class="card-header"><div><h2>Published notices</h2><p>Recent updates for your class</p></div></div><ul class="activity-list"><li class="activity-item"><span class="activity-icon">!</span><div><strong>Midterm outline published</strong><small>Database Systems &middot; 1 hr ago</small></div></li><li class="activity-item"><span class="activity-icon">↗</span><div><strong>Lab 2 room change</strong><small>System Analysis &amp; Design &middot; Yesterday</small></div></li><li class="activity-item"><span class="activity-icon">+</span><div><strong>Bring project proposal copies</strong><small>General notice &middot; Monday</small></div></li></ul></section></div></div></main></div><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script><script>document.querySelector('[data-notice-form]').addEventListener('submit', function(event) { event.preventDefault(); document.querySelector('[data-notice-message]').textContent = 'Notice published to Section A.'; this.reset(); });</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class notices | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button>
+      <a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a>
+      <div class="topbar-actions">
+        <button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button>
+        <div class="profile-menu">
+          <span class="profile-avatar" data-user-avatar>CR</span>
+          <span class="profile-info">
+            <strong class="profile-name" data-user-name>Class Representative</strong>
+            <span class="profile-role" data-user-role>CR</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <p class="sidebar-label">Class workspace</p>
+        <nav class="sidebar-nav">
+          <a class="sidebar-link" href="dashboard.html"><i>◼</i><span>Overview</span></a>
+          <a class="sidebar-link" href="schedule.html"><i>≡</i><span>Class schedule</span></a>
+          <a class="sidebar-link active" href="notices.html"><i>!</i><span>Class notices</span></a>
+          <a class="sidebar-link" href="notifications.html"><i>◉</i><span>Notifications</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-section sidebar-footer">
+        <nav class="sidebar-nav">
+          <a class="sidebar-link" href="profile.html"><i>○</i><span>My profile</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="content-container">
+        <div class="page-header dashboard-intro">
+          <div>
+            <p class="eyebrow">Class representative workspace</p>
+            <h1>Class notices</h1>
+            <p id="cr-notices-intro">Publish and manage updates for your represented section (BR-08).</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <h2>Write a notice</h2>
+                <p id="cr-write-subhead">Only your represented section will receive this update (BR-08).</p>
+              </div>
+            </div>
+            <form class="stack-form" data-notice-form data-testid="cr-notice-form" id="cr-notice-form">
+              <label for="notice-title">Notice title
+                <input id="notice-title" data-testid="cr-notice-title" name="title" placeholder="e.g. Project proposal submission deadline" required>
+              </label>
+              <label for="notice-body">Message
+                <textarea id="notice-body" data-testid="cr-notice-body" name="body" rows="5" placeholder="Write a clear update for your classmates in your section" required></textarea>
+              </label>
+              <button class="button" type="submit" id="cr-submit-notice-btn" data-testid="cr-notice-submit">Publish notice</button>
+              <p class="form-message" data-notice-message role="status" style="margin-top: 8px; font-weight: 600;"></p>
+            </form>
+          </section>
+
+          <section class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <h2 id="cr-published-heading">Published section notices</h2>
+                <p>Live synchronized notices for students in your represented section</p>
+              </div>
+            </div>
+            <ul class="activity-list" id="cr-notices-list" data-testid="cr-notices-list">
+              <li class="activity-item" style="color:var(--color-text-muted); padding:16px;">Loading notices...</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cr-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole("ClassRepresentative");
+        if (!authorized) return;
+      }
+      const form = document.getElementById('cr-notice-form');
+      const submitBtn = document.getElementById('cr-submit-notice-btn');
+      const msg = document.querySelector('[data-notice-message]');
+      const list = document.getElementById('cr-notices-list');
+      const introText = document.getElementById('cr-notices-intro');
+      const writeSubhead = document.getElementById('cr-write-subhead');
+      const publishedHeading = document.getElementById('cr-published-heading');
+
+      async function loadProfileHeader() {
+        try {
+          const res = await window.CrApi.getProfile();
+          const p = res && res.data ? res.data : res;
+          if (p) {
+            const nameEl = document.querySelector("[data-user-name]");
+            const roleEl = document.querySelector("[data-user-role]");
+            const avatarEl = document.querySelector("[data-user-avatar]");
+            const secName = p.representedSectionName || 'Section';
+
+            if (nameEl && p.fullName) nameEl.textContent = p.fullName;
+            if (roleEl) roleEl.textContent = `CR · ${secName}`;
+            if (avatarEl && p.fullName) {
+              avatarEl.textContent = p.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            }
+            if (introText) introText.textContent = `Publish and manage updates for ${secName} (BR-08).`;
+            if (writeSubhead) writeSubhead.textContent = `Only ${secName} students will receive this update (BR-08).`;
+            if (publishedHeading) publishedHeading.textContent = `Published ${secName} notices`;
+            if (submitBtn) submitBtn.textContent = `Publish notice to ${secName}`;
+          }
+        } catch (e) {}
+      }
+
+      async function renderNotices() {
+        if (!list) return;
+        list.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:16px;">Loading notices from server...</li>';
+
+        try {
+          const res = await window.CrApi.getSectionNotices();
+          const notices = Array.isArray(res) ? res : (res && res.data ? res.data : []);
+
+          if (!notices.length) {
+            list.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:16px;">No notices published for your section yet.</li>';
+            return;
+          }
+
+          list.innerHTML = notices.map(item => {
+            const title = item.title || 'Notice';
+            const body = item.body || item.content || '';
+            const author = item.publishedByName || item.authorName || item.author || 'Class Representative';
+            const audience = item.audienceScope || item.scope || 'Section';
+            const dateStr = item.publishedAt ? new Date(item.publishedAt).toLocaleString() : (item.date || 'Recent');
+            const canDeactivate = item.canEditOrDelete;
+            const id = item.noticeId || item.id;
+
+            return `
+              <li class="activity-item" style="padding:14px 0; border-bottom:1px solid #edf0f4;">
+                <span class="activity-icon">📢</span>
+                <div style="flex:1;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <strong style="color:var(--color-text); font-size:13px;">${escapeHtml(title)}</strong>
+                    <span class="status-badge info" style="font-size:9px;">${escapeHtml(audience)}</span>
+                  </div>
+                  <p style="margin:4px 0 6px; font-size:12px; color:var(--color-text-secondary); line-height:1.4;">${escapeHtml(body)}</p>
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <small style="color:var(--color-text-muted); font-size:10px;">${escapeHtml(author)} &middot; ${escapeHtml(dateStr)}</small>
+                    ${canDeactivate ? `<button class="button secondary-button" style="padding:2px 8px; font-size:10px; color:#ef4444;" onclick="window.deactivateNotice(${id})">Deactivate</button>` : ''}
+                  </div>
+                </div>
+              </li>
+            `;
+          }).join('');
+        } catch (err) {
+          list.innerHTML = `<li class="activity-item" style="color:var(--color-danger, #ef4444); padding:16px;">Failed to load notices: ${escapeHtml(err.message || 'Server error')}</li>`;
+        }
+      }
+
+      window.deactivateNotice = async function(id) {
+        if (!confirm("Are you sure you want to deactivate this notice?")) return;
+        try {
+          await window.CrApi.deactivateNotice(id);
+          await renderNotices();
+        } catch (err) {
+          alert("Failed to deactivate notice: " + (err.message || 'Server error'));
+        }
+      };
+
+      if (form) {
+        form.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          const titleInput = document.getElementById('notice-title');
+          const bodyInput = document.getElementById('notice-body');
+          const title = titleInput.value.trim();
+          const body = bodyInput.value.trim();
+
+          if (!title || !body) return;
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Publishing...';
+          msg.textContent = '';
+
+          try {
+            // Authoritative BR-08: CR sends Section scope. Backend derives section from identity.
+            await window.CrApi.createNotice({
+              title,
+              body,
+              audienceScope: 'Section'
+            });
+
+            msg.textContent = '✓ Notice published successfully! It is now visible to all students in your represented section.';
+            msg.style.color = 'var(--color-success, #16a34a)';
+            titleInput.value = '';
+            bodyInput.value = '';
+            await renderNotices();
+            setTimeout(() => { msg.textContent = ''; }, 4500);
+          } catch (err) {
+            msg.textContent = 'Failed to publish: ' + (err.message || 'Server error');
+            msg.style.color = 'var(--color-danger, #ef4444)';
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Publish notice';
+          }
+        });
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      await loadProfileHeader();
+      await renderNotices();
+    });
+  </script>
+</body>
+</html>

@@ -1,1 +1,139 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Class schedule | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><main class="page-shell"><div class="page-header dashboard-intro"><div><p class="eyebrow">Class representative workspace</p><h1>Class schedule</h1><p>CSE 10th Batch · Section A · Week of 28 September 2026</p></div><div class="quick-actions"><button class="button secondary-button">&larr; Previous</button><button class="button secondary-button">Next &rarr;</button></div></div><section class="dashboard-card"><div class="card-header"><div><h2>Section A timetable</h2><p>Check schedule changes before sharing with classmates.</p></div><span class="status-badge success">Current</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Day</th><th>09:00 - 10:30</th><th>11:00 - 12:30</th><th>14:00 - 15:30</th></tr></thead><tbody><tr><td><strong>Sunday</strong><span class="course-code">28 Sep</span></td><td><strong>Database Systems</strong><span class="course-code">Room 204</span></td><td></td><td><strong>Software Engineering</strong><span class="course-code">Room 105</span></td></tr><tr><td><strong>Monday</strong><span class="course-code">29 Sep</span></td><td><strong>Computer Networks</strong><span class="course-code">Room 302</span></td><td><strong>System Analysis</strong><span class="course-code">Lab 2</span></td><td></td></tr><tr><td><strong>Tuesday</strong><span class="course-code">30 Sep</span></td><td><strong>Database Systems</strong><span class="course-code">Room 204</span></td><td><strong>System Analysis</strong><span class="course-code">Lab 2</span></td><td><span class="status-badge info">Released slot</span></td></tr><tr><td><strong>Wednesday</strong><span class="course-code">01 Oct</span></td><td><strong>Computer Networks</strong><span class="course-code">Room 302</span></td><td></td><td><strong>Software Engineering</strong><span class="course-code">Room 105</span></td></tr></tbody></table></div></section></main><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class schedule | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Class representative workspace</p>
+        <h1>Class schedule</h1>
+        <p id="cr-schedule-cohort-subtext">PSTU Academic Routine (BR-08, BR-09)</p>
+      </div>
+      <div class="quick-actions">
+        <select class="form-select" id="cr-day-filter" style="padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 8px; font-weight: 500;">
+          <option value="All">All Days (Sun-Thu)</option>
+          <option value="Sunday">Sunday</option>
+          <option value="Monday">Monday</option>
+          <option value="Tuesday">Tuesday</option>
+          <option value="Wednesday">Wednesday</option>
+          <option value="Thursday">Thursday</option>
+        </select>
+        <a class="button secondary-button" href="dashboard.html">Back to overview</a>
+      </div>
+    </div>
+
+    <section class="dashboard-card">
+      <div class="card-header">
+        <div>
+          <h2 id="cr-schedule-card-heading">Section synchronized timetable</h2>
+          <p>Live schedule reflecting teacher confirmations, cancellations, and makeup sessions.</p>
+        </div>
+        <span class="status-badge success">Live Sync</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Day &amp; Time</th>
+              <th>Course</th>
+              <th>Room</th>
+              <th>Teacher</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cr-schedule-tbody">
+            <tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">Loading schedule...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cr-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole("ClassRepresentative");
+        if (!authorized) return;
+      }
+      const tbody = document.getElementById("cr-schedule-tbody");
+      const dayFilter = document.getElementById("cr-day-filter");
+      const cohortSubtext = document.getElementById("cr-schedule-cohort-subtext");
+      const cardHeading = document.getElementById("cr-schedule-card-heading");
+
+      async function renderCRSchedule() {
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">Loading schedule from server...</td></tr>';
+
+        const day = dayFilter ? dayFilter.value : "All";
+
+        try {
+          const res = await window.CrApi.getSectionSchedule(day);
+          const data = res && res.data ? res.data : res;
+          const items = Array.isArray(data.schedule) ? data.schedule : (Array.isArray(data) ? data : []);
+          const secName = data.sectionName || "Represented Section";
+
+          if (cohortSubtext) cohortSubtext.textContent = `${secName} · PSTU Academic Routine (BR-08, BR-09)`;
+          if (cardHeading) cardHeading.textContent = `${secName} synchronized timetable`;
+
+          if (!items.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">No classes scheduled for this day filter.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = items.map(item => {
+            let badgeClass = 'success';
+            if (item.status === 'Released' || item.status === 'Cancelled' || item.status === 'Declined' || item.isReleased) {
+              badgeClass = 'danger';
+            } else if (item.status === 'Extra / Makeup' || item.isExtra) {
+              badgeClass = 'info';
+            } else if (item.status === 'Pending') {
+              badgeClass = 'warning';
+            }
+
+            const timeStr = item.time || '';
+            const periodStr = item.period ? `(${item.period})` : '';
+
+            return `
+              <tr style="${item.isReleased || item.status === 'Released' || item.status === 'Declined' ? 'opacity:0.6; text-decoration:line-through;' : ''}">
+                <td><strong>${escapeHtml(item.day)}</strong><br><small style="color:var(--color-text-muted); text-decoration:none;">${escapeHtml(timeStr)} ${escapeHtml(periodStr)}</small></td>
+                <td><strong>${escapeHtml(item.courseName || '')}</strong><span class="course-code">${escapeHtml(item.courseCode || '')} · ${escapeHtml(secName)}</span></td>
+                <td>${escapeHtml(item.room || '')}</td>
+                <td>${escapeHtml(item.teacher || '')}</td>
+                <td><span class="status-badge ${badgeClass}">${escapeHtml(item.status || 'Active')}</span></td>
+              </tr>
+            `;
+          }).join('');
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--color-danger, #ef4444);">Failed to load schedule: ${escapeHtml(err.message || 'Server error')}</td></tr>`;
+        }
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      if (dayFilter) dayFilter.addEventListener("change", renderCRSchedule);
+      await renderCRSchedule();
+    });
+  </script>
+</body>
+</html>

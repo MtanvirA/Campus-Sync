@@ -1,1 +1,65 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Audit log | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><main class="page-shell"><div class="page-header dashboard-intro"><div><p class="eyebrow">Governance</p><h1>Audit log</h1><p>Trace confirmations, cancellations, notices, and reservations.</p></div><a class="button secondary-button" href="dashboard.html">Back to dashboard</a></div><section class="dashboard-card"><div class="card-header"><h2>Recent system activity</h2><span class="status-badge info">Retention: 1 year</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Action</th><th>Actor</th><th>Target</th><th>When</th><th></th></tr></thead><tbody data-admin-body></tbody></table></div></section></main><script src="../js/mock-data.js"></script><script src="../js/admin.js"></script><div data-admin-view="audit"></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit log | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Governance &amp; Accountability</p>
+        <h1>Audit log</h1>
+        <p>Trace schedule confirmations, cancellations, notices, and reservations in real time (BR-15).</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input class="search-box" type="search" placeholder="Search audit trail..." data-table-search style="width:200px; padding:7px 12px; font-size:12px; border-radius:8px; border:1px solid var(--color-border);">
+        <select class="form-select" data-audit-filter style="padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 8px; font-weight: 500; font-size:12px;">
+          <option value="All">All Categories</option>
+          <option value="Schedule">Schedule Actions</option>
+          <option value="Reservation">Reservations (FCFS)</option>
+          <option value="Notice">Notices</option>
+          <option value="Assignment">Assignments &amp; Extensions</option>
+          <option value="Resource">Course Resources</option>
+          <option value="System">System &amp; 9 PM Cutoff</option>
+          <option value="User/Admin">User &amp; Admin</option>
+        </select>
+        <a class="button secondary-button" href="dashboard.html">Back to dashboard</a>
+      </div>
+    </div>
+    <section class="dashboard-card">
+      <div class="card-header">
+        <h2>Recorded events</h2>
+        <span class="status-badge info">Retention: Permanent (Audit Log)</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Action</th>
+              <th>Actor</th>
+              <th>Target / Details</th>
+              <th>When</th>
+              <th>Category</th>
+            </tr>
+          </thead>
+          <tbody data-admin-body></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script src="../js/admin.js"></script>
+  <div data-admin-view="audit"></div>
+</body>
+</html>
+

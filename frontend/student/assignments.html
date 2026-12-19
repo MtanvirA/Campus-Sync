@@ -1,1 +1,308 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Assignments | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><main class="page-shell"><div class="page-header dashboard-intro"><div><p class="eyebrow">Student workspace</p><h1>Assignments</h1><p>Keep track of course work and submission deadlines.</p></div><a class="button secondary-button" href="dashboard.html">Back to overview</a></div><section class="dashboard-card"><div class="card-header"><div><h2>My assignments</h2><p>Sorted by nearest deadline</p></div><select aria-label="Filter assignments"><option>All courses</option><option>System Analysis &amp; Design</option><option>Database Systems</option></select></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Assignment</th><th>Course</th><th>Due date</th><th>Progress</th><th>Status</th><th></th></tr></thead><tbody><tr><td><strong>Project proposal</strong><span class="course-code">Requirements and scope</span></td><td>CSE 322</td><td>04 Oct 2026</td><td>Not submitted</td><td><span class="status-badge warning">Due soon</span></td><td><button class="button">Open</button></td></tr><tr><td><strong>SQL query practice</strong><span class="course-code">Relational design</span></td><td>CSE 310</td><td>08 Oct 2026</td><td>Draft saved</td><td><span class="status-badge info">In progress</span></td><td><button class="button secondary-button">Continue</button></td></tr><tr><td><strong>Network topology report</strong><span class="course-code">LAN and routing</span></td><td>CSE 306</td><td>12 Oct 2026</td><td>Submitted 29 Sep</td><td><span class="status-badge success">Submitted</span></td><td><a class="row-action" href="#">View</a></td></tr></tbody></table></div></section></main><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assignments | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Student workspace</p>
+        <h1>Assignments</h1>
+        <p>Track deadlines, submit coursework, and view submission status (BR-11, BR-12).</p>
+      </div>
+      <a class="button secondary-button" href="dashboard.html">Back to overview</a>
+    </div>
+
+    <section class="dashboard-card">
+      <div class="card-header">
+        <div>
+          <h2>My assignments</h2>
+          <p id="asg-cohort-subtext">Enrolled course tasks · PSTU Academic Routine</p>
+        </div>
+        <select aria-label="Filter assignments" id="asg-filter-course">
+          <option value="All">All courses</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" data-testid="student-assignments-table">
+          <thead>
+            <tr>
+              <th>Assignment</th>
+              <th>Course</th>
+              <th>Due date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="student-asg-tbody">
+            <tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">Loading assignments...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Submission Modal -->
+    <dialog id="submission-dialog" data-testid="submission-dialog" class="modern-dialog" style="max-width:500px; padding:24px; border-radius:12px; border:1px solid var(--color-border);">
+      <h2 id="modal-asg-title" style="margin-top:0;">Submit Assignment</h2>
+      <p id="modal-asg-meta" style="font-size:13px; color:var(--color-text-secondary);"></p>
+      
+      <div id="modal-late-warning" style="display:none; padding:10px 14px; background:#fef2f2; border:1px solid #f87171; border-radius:6px; color:#991b1b; font-size:13px; margin-bottom:12px;">
+        ⚠️ <strong>Submission Deadline Passed (BR-11):</strong> Late submission is blocked unless an instructor extension has been granted.
+      </div>
+      <div id="modal-error-msg" style="display:none; padding:10px 14px; background:#fef2f2; border:1px solid #f87171; border-radius:6px; color:#991b1b; font-size:13px; margin-bottom:12px;"></div>
+
+      <form id="submission-form" class="stack-form">
+        <label for="submission-text">Submission Notes
+          <textarea id="submission-text" data-testid="submission-notes" rows="4" placeholder="Enter solution notes or summary..." required></textarea>
+        </label>
+        <label for="submission-file">Attachment File (Optional, max 15 MB)
+          <input type="file" id="submission-file" data-testid="submission-file" accept=".pdf,.docx,.pptx,.xlsx,.zip,.txt,.c,.cpp,.h,.java,.py,.cs">
+          <small style="display:block; margin-top:4px; color:var(--color-text-muted); font-size:12px;">
+            Allowed formats: PDF, DOCX, PPTX, XLSX, ZIP, TXT, C, C++, H, Java, Python, C# (up to 15 MB).
+          </small>
+        </label>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button type="button" class="button secondary-button" onclick="document.getElementById('submission-dialog').close()">Cancel</button>
+          <button type="submit" class="button" id="submit-asg-btn" data-testid="submission-submit">Submit Assignment</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/student-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole(["Student", "ClassRepresentative"]);
+        if (!authorized) return;
+      }
+      const tbody = document.getElementById("student-asg-tbody");
+      const filterSelect = document.getElementById("asg-filter-course");
+      const dialog = document.getElementById("submission-dialog");
+      const form = document.getElementById("submission-form");
+      const submitBtn = document.getElementById("submit-asg-btn");
+      const modalError = document.getElementById("modal-error-msg");
+      let activeAsgId = null;
+      let enrolledCourses = [];
+      let currentAssignments = [];
+
+      async function initCourses() {
+        try {
+          const res = await window.StudentApi.getMyCourses();
+          if (res && res.success && Array.isArray(res.data)) {
+            enrolledCourses = res.data;
+          } else if (Array.isArray(res)) {
+            enrolledCourses = res;
+          }
+
+          if (filterSelect && enrolledCourses.length > 0) {
+            filterSelect.innerHTML = '<option value="All">All courses</option>' +
+              enrolledCourses.map(c => `
+                <option value="${c.offeringId}">${c.courseCode} · ${c.courseTitle}</option>
+              `).join('');
+          }
+        } catch (err) {
+          console.warn("Failed to load enrolled courses:", err);
+        }
+      }
+
+      async function renderAssignments() {
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">Loading assignments from server...</td></tr>';
+
+        const selectedCourse = filterSelect ? filterSelect.value : "All";
+        let assignments = [];
+
+        try {
+          if (selectedCourse === "All") {
+            if (enrolledCourses.length === 0) {
+              await initCourses();
+            }
+            if (enrolledCourses.length > 0) {
+              const results = await Promise.all(
+                enrolledCourses.map(c => window.StudentApi.getAssignments(c.offeringId).catch(() => []))
+              );
+              results.forEach((asgList, idx) => {
+                const c = enrolledCourses[idx];
+                const listItems = Array.isArray(asgList) ? asgList : (asgList && asgList.data ? asgList.data : []);
+                listItems.forEach(item => {
+                  if (!item.courseCode && c) item.courseCode = c.courseCode;
+                  assignments.push(item);
+                });
+              });
+            }
+          } else {
+            const res = await window.StudentApi.getAssignments(selectedCourse);
+            assignments = Array.isArray(res) ? res : (res && res.data ? res.data : []);
+            const matchedCourse = enrolledCourses.find(c => String(c.offeringId) === String(selectedCourse));
+            assignments.forEach(item => {
+              if (!item.courseCode && matchedCourse) item.courseCode = matchedCourse.courseCode;
+            });
+          }
+
+          currentAssignments = assignments;
+
+          if (!assignments.length) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">No assignments found.</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = assignments.map(asg => {
+            const id = asg.assignmentId || asg.id;
+            const isSubmitted = asg.hasSubmitted;
+            const isPastDeadline = asg.isPastDeadline;
+            const hasExtension = asg.hasApprovedExtension;
+            const effectiveDate = asg.effectiveDeadline ? new Date(asg.effectiveDeadline) : (asg.deadline ? new Date(asg.deadline) : null);
+            const dateStr = effectiveDate ? effectiveDate.toLocaleString() : (asg.formattedDeadline || 'No deadline');
+
+            let statusBadge = '';
+            if (isSubmitted) {
+              statusBadge = `<span class="status-badge success">Submitted</span>`;
+            } else if (isPastDeadline && !hasExtension) {
+              statusBadge = `<span class="status-badge danger">Overdue (Blocked)</span>`;
+            } else if (isPastDeadline && hasExtension) {
+              statusBadge = `<span class="status-badge warning">Extension Active</span>`;
+            } else {
+              statusBadge = `<span class="status-badge warning">Due soon</span>`;
+            }
+
+            let actionBtn = '';
+            if (isSubmitted) {
+              const statusText = asg.marksAwarded != null ? `Graded: ${asg.marksAwarded}/${asg.maxMarks}` : 'Submitted';
+              if (!isPastDeadline || hasExtension) {
+                actionBtn = `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><span style="font-size:12px; color:var(--color-text-muted);">${escapeHtml(statusText)}</span><button class="button secondary-button" style="padding:4px 10px; font-size:12px;" onclick="window.openSubmitModal(${id}, '${escapeJs(asg.title)}', '${escapeJs(asg.courseCode || '')}', '${escapeJs(dateStr)}', ${isPastDeadline}, ${hasExtension})">Resubmit</button></div>`;
+              } else {
+                actionBtn = `<span style="font-size:12px; color:var(--color-text-muted);">${escapeHtml(statusText)}</span>`;
+              }
+            } else if (isPastDeadline && !hasExtension) {
+              actionBtn = `<span style="font-size:12px; color:var(--color-danger, #ef4444); font-weight:600;">Deadline Passed</span>`;
+            } else {
+              actionBtn = `<button class="button" style="padding:4px 10px; font-size:12px;" onclick="window.openSubmitModal(${id}, '${escapeJs(asg.title)}', '${escapeJs(asg.courseCode || '')}', '${escapeJs(dateStr)}', ${isPastDeadline}, ${hasExtension})">Submit</button>`;
+            }
+
+            return `
+              <tr>
+                <td><strong>${escapeHtml(asg.title)}</strong><span class="course-code">${escapeHtml(asg.description || '')}</span></td>
+                <td>${escapeHtml(asg.courseCode || '')}</td>
+                <td>${escapeHtml(dateStr)}</td>
+                <td>${statusBadge}</td>
+                <td>${actionBtn}</td>
+              </tr>
+            `;
+          }).join('');
+        } catch (err) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--color-danger, #ef4444);">Failed to load assignments: ${escapeHtml(err.message || 'Server error')}</td></tr>`;
+        }
+      }
+
+      window.openSubmitModal = function(id, title, course, deadline, isPastDeadline, hasExtension) {
+        activeAsgId = id;
+        document.getElementById('modal-asg-title').textContent = `Submit: ${title} (${course})`;
+        document.getElementById('modal-asg-meta').textContent = `Deadline: ${deadline}`;
+        
+        const lateWarning = document.getElementById('modal-late-warning');
+        if (modalError) modalError.style.display = 'none';
+
+        if (isPastDeadline && !hasExtension) {
+          lateWarning.style.display = 'block';
+          submitBtn.disabled = true;
+        } else {
+          lateWarning.style.display = 'none';
+          submitBtn.disabled = false;
+        }
+
+        document.getElementById('submission-text').value = '';
+        document.getElementById('submission-file').value = '';
+        dialog.showModal();
+      };
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (submitBtn.disabled) return;
+          const text = document.getElementById('submission-text').value.trim();
+          const fileInput = document.getElementById('submission-file');
+          const file = fileInput && fileInput.files && fileInput.files.length > 0 ? fileInput.files[0] : null;
+
+          if (!text) return;
+
+          if (file && file.size > 15 * 1024 * 1024) {
+            if (modalError) {
+              modalError.textContent = 'Selected file exceeds the 15 MB maximum upload limit.';
+              modalError.style.display = 'block';
+            }
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = file ? 'Uploading...' : 'Submitting...';
+          if (modalError) modalError.style.display = 'none';
+
+          try {
+            const res = await window.StudentApi.submitAssignment({
+              assignmentId: activeAsgId,
+              contentNotes: text,
+              file: file
+            });
+            dialog.close();
+            const sub = res && res.submission ? res.submission : null;
+            const receiptTime = sub && sub.submittedAt ? new Date(sub.submittedAt).toLocaleString() : 'just now';
+            const fileInfo = sub && sub.hasStoredFile && sub.attachmentFileName ? ` | File: ${sub.attachmentFileName}` : '';
+            if (window.UiUtils && window.UiUtils.showToast) {
+              window.UiUtils.showToast(`Assignment submitted (${receiptTime}${fileInfo}).`);
+            } else {
+              alert(`✓ Assignment submitted successfully (${receiptTime}${fileInfo}).`);
+            }
+            await renderAssignments();
+          } catch (err) {
+            const msg = err.message || (err.data && err.data.message) || "Failed to submit assignment.";
+            if (modalError) {
+              modalError.textContent = `Submission rejected: ${msg}`;
+              modalError.style.display = 'block';
+            } else {
+              alert(`Submission rejected: ${msg}`);
+            }
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Assignment';
+          }
+        });
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function escapeJs(text) {
+        if (!text) return '';
+        return String(text).replace(/'/g, "\\'").replace(/"/g, '\\"');
+      }
+
+      if (filterSelect) {
+        filterSelect.addEventListener('change', renderAssignments);
+      }
+
+      await initCourses();
+      await renderAssignments();
+    });
+  </script>
+</body>
+</html>

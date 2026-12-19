@@ -1,0 +1,61 @@
+@model CampusSync.Web.ViewModels.RoomCreateEditViewModel
+@{
+    ViewData["Title"] = "Create Room / Lab";
+}
+
+<div class="container py-4">
+    <div class="mb-4 pb-2 border-bottom">
+        <h2 class="fw-bold mb-0">Register Facility (Classroom or Lab)</h2>
+        <p class="text-muted mb-0">Add a physical instructional room or laboratory to the facility inventory (BR-07)</p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm p-4">
+                <form asp-action="CreateRoom" method="post" asp-antiforgery="true">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-semibold"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="RoomNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="RoomNumber" class="form-control" placeholder="e.g. CR-301, Lab-402" autofocus />
+                            <span asp-validation-for="RoomNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Type" class="form-label fw-semibold"></label>
+                            <select asp-for="Type" class="form-select">
+                                <option value="Classroom">Classroom</option>
+                                <option value="Laboratory">Laboratory</option>
+                            </select>
+                            <span asp-validation-for="Type" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Building" class="form-label fw-semibold"></label>
+                        <input asp-for="Building" class="form-control" placeholder="e.g. Academic Building 1" />
+                        <span asp-validation-for="Building" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Capacity" class="form-label fw-semibold"></label>
+                        <input asp-for="Capacity" class="form-control" type="number" min="1" max="500" />
+                        <span asp-validation-for="Capacity" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input asp-for="IsAvailable" class="form-check-input" />
+                        <label asp-for="IsAvailable" class="form-check-label"></label>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Rooms" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Create Room</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

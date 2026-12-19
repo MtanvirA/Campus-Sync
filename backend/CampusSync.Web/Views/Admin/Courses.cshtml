@@ -1,0 +1,96 @@
+@model IEnumerable<CampusSync.Web.ViewModels.CourseItemViewModel>
+@{
+    ViewData["Title"] = "Academic Courses";
+    var departments = ViewBag.Departments as IEnumerable<SelectListItem>;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-0">Academic Courses</h2>
+            <p class="text-muted mb-0">Manage university course curriculum, credits, and classifications</p>
+        </div>
+        <div>
+            <a asp-action="CreateCourse" class="btn btn-danger fw-bold">+ Add Course</a>
+        </div>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <!-- Department Filter -->
+    <div class="card border-0 shadow-sm p-3 mb-4 bg-light">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-auto">
+                <label class="col-form-label fw-semibold">Filter by Department:</label>
+            </div>
+            <div class="col-auto">
+                <select name="departmentId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Departments</option>
+                    @if (departments != null)
+                    {
+                        foreach (var d in departments)
+                        {
+                            <option value="@d.Value" selected="@d.Selected">@d.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Department</th>
+                        <th>Credits</th>
+                        <th>Semester #</th>
+                        <th>Type</th>
+                        <th>Active Offerings</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-4">No courses found matching filter.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var course in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-primary">@course.CourseCode</td>
+                                <td class="fw-semibold">@course.CourseTitle</td>
+                                <td><span class="badge bg-light text-dark border">@course.DepartmentCode</span></td>
+                                <td>@course.Credits.ToString("0.0")</td>
+                                <td>Semester @course.SemesterNumber</td>
+                                <td><span class="badge @(course.CourseType == "Theory" ? "bg-info text-dark" : "bg-warning text-dark")">@course.CourseType</span></td>
+                                <td><span class="badge bg-secondary">@course.ActiveOfferingsCount</span></td>
+                                <td>
+                                    <span class="badge @(course.IsActive ? "bg-success" : "bg-danger")">
+                                        @(course.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="EditCourse" asp-route-id="@course.CourseId" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                                    <form asp-action="ToggleCourseStatus" asp-route-id="@course.CourseId" method="post" class="d-inline" asp-antiforgery="true">
+                                        <button type="submit" class="btn btn-sm @(course.IsActive ? "btn-outline-warning text-dark" : "btn-outline-success")">
+                                            @(course.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

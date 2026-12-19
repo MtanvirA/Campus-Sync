@@ -1,0 +1,47 @@
+@model CampusSync.Web.ViewModels.AccessDeniedViewModel
+@{
+    ViewData["Title"] = "403 - Access Denied";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-danger text-white text-center py-4 rounded-top-3">
+                <div class="display-1 fw-bold mb-1">403</div>
+                <h4 class="mb-0 fw-bold">Access Forbidden</h4>
+                <small class="text-white-50">Server-Side Authorization Boundary Enforced</small>
+            </div>
+            <div class="card-body p-4 text-center">
+                <div class="alert alert-warning text-start mb-4">
+                    <h6 class="alert-heading fw-bold mb-1">Authorization Details:</h6>
+                    <ul class="mb-0 small ps-3">
+                        <li><strong>Current User:</strong> @(Model.UserEmail ?? "Anonymous")</li>
+                        <li><strong>Assigned Role(s):</strong> <span class="badge bg-secondary">@(string.IsNullOrEmpty(Model.CurrentRole) ? "None" : Model.CurrentRole)</span></li>
+                        @if (!string.IsNullOrEmpty(Model.RequestedUrl))
+                        {
+                            <li><strong>Requested Endpoint:</strong> <code>@Model.RequestedUrl</code></li>
+                        }
+                    </ul>
+                </div>
+
+                <p class="text-muted">
+                    Your authenticated account does not possess the required security permissions or role claims to access this resource. Frontend selection cannot override backend security policies.
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary px-4">
+                        Return Home
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                        <button type="submit" class="btn btn-danger px-4">
+                            Sign In with Different Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="card-footer bg-light text-center small text-muted py-3">
+                Campus Sync ASP.NET Core Identity &middot; HTTP 403 Forbidden
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,3 +1,12 @@
+-- ============================================================================
+-- LEGACY / OBSOLETE PROTOTYPE SCHEMA — DO NOT EXECUTE
+-- ============================================================================
+-- This early 5-table ANSI/SQLite prototype script is incompatible with the
+-- production CampusSyncDB SQL Server schema (22 domain tables + 6 Identity tables).
+-- Use the canonical numbered SQL Server setup sequence documented in:
+--   database/README.md (01 -> 02 -> 10_identity_tables -> 03 -> 04 -> 05 -> 06)
+-- ============================================================================
+
 -- CampusSync relational schema
 CREATE TABLE users (
   user_id INTEGER PRIMARY KEY,

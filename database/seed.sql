@@ -1,3 +1,12 @@
+-- ============================================================================
+-- LEGACY / OBSOLETE PROTOTYPE SEED — DO NOT EXECUTE
+-- ============================================================================
+-- This early 5-table prototype seed script is incompatible with CampusSyncDB
+-- and contains no Identity columns or password hashes.
+-- Use the canonical numbered SQL Server setup sequence documented in:
+--   database/README.md (01 -> 02 -> 10_identity_tables -> 03 -> 04 -> 05 -> 06)
+-- ============================================================================
+
 INSERT INTO users (user_id, full_name, email, role) VALUES
   (1, 'Campus Administrator', 'admin@campussync.test', 'admin'),
   (2, 'Avery Teacher', 'teacher@campussync.test', 'teacher'),

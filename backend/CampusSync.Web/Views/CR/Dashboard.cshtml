@@ -1,0 +1,80 @@
+@model CampusSync.Web.ViewModels.CRDashboardViewModel
+@{
+    ViewData["Title"] = "Class Representative Dashboard";
+}
+
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark px-3 py-2 text-uppercase fs-6">Class Representative Portal</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Authorized Session</span>
+            </div>
+            <h2 class="mt-2 mb-0 fw-bold">Welcome, @Model.FullName</h2>
+            <p class="text-muted mb-0">CR for @Model.SectionName &middot; @Model.DepartmentName (@Model.Batch)</p>
+        </div>
+        <div>
+            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Academic Profile Linkage -->
+    <div class="card border-0 shadow-sm mb-4 bg-light">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3 text-secondary">Academic &amp; Section Delegation</h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Identity User ID</small>
+                    <span class="fw-bold">@Model.UserId</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Represented Section ID</small>
+                    <span class="badge bg-warning text-dark fs-6">Section #@Model.SectionId</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Assigned Section</small>
+                    <span class="fw-bold">@Model.SectionName (@Model.Batch)</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Official Email</small>
+                    <span class="fw-bold">@Model.Email</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CR Quick Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small text-uppercase fw-semibold">Represented Section</div>
+                <div class="display-6 fw-bold text-warning my-2">@Model.SectionName</div>
+                <small class="text-muted">Section ID: @Model.SectionId</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small text-uppercase fw-semibold">Notice Publishing</div>
+                <div class="display-6 fw-bold text-primary my-2">Scoped</div>
+                <small class="text-muted">Scoped to Section @Model.SectionName</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small text-uppercase fw-semibold">Security Boundary</div>
+                <div class="display-6 fw-bold text-secondary my-2">Enforced</div>
+                <small class="text-muted">[Authorize(Roles = "ClassRepresentative")]</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-warning border-0 shadow-sm text-dark">
+        <h5 class="alert-heading fw-bold mb-1">Class Representative Authorization Enforced</h5>
+        <p class="mb-0 small">
+            Your server-side Identity claim is mapped directly to <code>SectionId = @Model.SectionId</code>. CRs have delegated section representation but cannot perform teacher cancellations or system administration.
+        </p>
+    </div>
+</div>

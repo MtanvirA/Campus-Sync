@@ -1,0 +1,226 @@
+erDiagram
+    %% =========================================================================
+    %% CAMPUS SYNC — ENTITY RELATIONSHIP DIAGRAM (Mermaid format)
+    %% CSE Department, Patuakhali Science and Technology University (PSTU)
+    %% =========================================================================
+
+    USERS ||--o| TEACHERS : "has profile"
+    USERS ||--o| STUDENTS : "has profile"
+    USERS ||--o{ DEPARTMENTS : "heads"
+    USERS ||--o{ SECTIONS : "serves as CR"
+    USERS ||--o{ NOTICES : "authors"
+    USERS ||--o{ COURSERESOURCES : "uploads"
+    USERS ||--o{ NOTIFICATIONS : "receives"
+    USERS ||--o{ AUDITLOGS : "acts in"
+
+    DEPARTMENTS ||--o{ SEMESTERS : "schedules in"
+    DEPARTMENTS ||--o{ SECTIONS : "contains"
+    DEPARTMENTS ||--o{ COURSES : "offers"
+    DEPARTMENTS ||--o{ TEACHERS : "employs"
+    DEPARTMENTS ||--o{ STUDENTS : "enrolls"
+
+    SEMESTERS ||--o{ SECTIONS : "groups"
+    SEMESTERS ||--o{ COURSEOFFERINGS : "delivers in"
+
+    COURSES ||--o{ COURSEOFFERINGS : "instantiated as"
+    SECTIONS ||--o{ COURSEOFFERINGS : "allocated to"
+    TEACHERS ||--o{ COURSEOFFERINGS : "assigned primary"
+
+    STUDENTS ||--o{ COURSEENROLLMENTS : "enrolled in"
+    COURSEOFFERINGS ||--o{ COURSEENROLLMENTS : "has students"
+
+    TIMESLOTS ||--o{ CLASSSCHEDULES : "time bounds"
+    ROOMS ||--o{ CLASSSCHEDULES : "physically hosts"
+    COURSEOFFERINGS ||--o{ CLASSSCHEDULES : "scheduled as"
+    TEACHERS ||--o{ CLASSSCHEDULES : "instructs"
+
+    CLASSSCHEDULES ||--o{ CLASSCONFIRMATIONS : "daily occurrence"
+    TEACHERS ||--o{ CLASSCONFIRMATIONS : "confirms or declines"
+
+    CLASSSCHEDULES ||--o{ SLOTRESERVATIONS : "originates from"
+    TIMESLOTS ||--o{ SLOTRESERVATIONS : "reserves slot"
+    ROOMS ||--o{ SLOTRESERVATIONS : "reserves room"
+    TEACHERS ||--o{ SLOTRESERVATIONS : "reserved by"
+    COURSEOFFERINGS ||--o{ SLOTRESERVATIONS : "targets course"
+
+    COURSEOFFERINGS ||--o{ COURSERESOURCES : "resource library"
+    COURSEOFFERINGS ||--o{ ASSIGNMENTS : "course tasks"
+    TEACHERS ||--o{ ASSIGNMENTS : "creates"
+
+    ASSIGNMENTS ||--o{ ASSIGNMENTEXTENSIONS : "grants exception"
+    STUDENTS ||--o{ ASSIGNMENTEXTENSIONS : "receives exception"
+    TEACHERS ||--o{ ASSIGNMENTEXTENSIONS : "approves exception"
+
+    ASSIGNMENTS ||--o{ ASSIGNMENTSUBMISSIONS : "receives submissions"
+    STUDENTS ||--o{ ASSIGNMENTSUBMISSIONS : "submits work"
+    ASSIGNMENTEXTENSIONS ||--o| ASSIGNMENTSUBMISSIONS : "linked exception"
+
+    DEPARTMENTS ||--o{ NOTICES : "scoped to"
+    SEMESTERS ||--o{ NOTICES : "scoped to"
+    SECTIONS ||--o{ NOTICES : "scoped to"
+
+    %% Entity Details
+    USERS {
+        int UserId PK
+        nvarchar Email UK
+        nvarchar PasswordHash
+        nvarchar FullName
+        nvarchar Initials
+        nvarchar Role "admin, teacher, student, cr"
+        bit IsActive
+    }
+
+    TEACHERS {
+        int TeacherId PK
+        int UserId FK
+        int DepartmentId FK
+        nvarchar Designation
+        nvarchar LecturerInitials
+        nvarchar OfficeRoom
+        nvarchar Status
+    }
+
+    STUDENTS {
+        int StudentId PK
+        int UserId FK
+        nvarchar StudentIdNumber UK
+        int DepartmentId FK
+        int SemesterId FK
+        int SectionId FK
+        nvarchar EnrollmentSession
+        nvarchar Status
+    }
+
+    DEPARTMENTS {
+        int DepartmentId PK
+        nvarchar Code UK
+        nvarchar Name
+        nvarchar Faculty
+        int HeadOfDepartmentUserId FK
+    }
+
+    SEMESTERS {
+        int SemesterId PK
+        tinyint SemesterNumber
+        nvarchar Batch
+        nvarchar AcademicYear
+        date StartDate
+        date EndDate
+        bit IsActive
+    }
+
+    SECTIONS {
+        int SectionId PK
+        int DepartmentId FK
+        int SemesterId FK
+        nvarchar SectionName
+        int ClassRepresentativeUserId FK
+    }
+
+    ROOMS {
+        int RoomId PK
+        nvarchar RoomNumber UK
+        nvarchar Building
+        nvarchar Type "Classroom, Laboratory"
+        int Capacity
+        bit IsAvailable
+    }
+
+    COURSES {
+        int CourseId PK
+        int DepartmentId FK
+        nvarchar CourseCode UK
+        nvarchar CourseTitle
+        decimal Credits
+        tinyint SemesterNumber
+        nvarchar CourseType "Theory, Sessional"
+    }
+
+    COURSEOFFERINGS {
+        int OfferingId PK
+        int CourseId FK
+        int SemesterId FK
+        int SectionId FK
+        int PrimaryTeacherId FK
+        int MaxStudents
+    }
+
+    COURSEENROLLMENTS {
+        int EnrollmentId PK
+        int StudentId FK
+        int OfferingId FK
+        datetime2 EnrolledAt
+        nvarchar Status
+    }
+
+    TIMESLOTS {
+        tinyint SlotNumber PK
+        nvarchar Label
+        time StartTime
+        time EndTime
+    }
+
+    CLASSSCHEDULES {
+        int ScheduleId PK
+        tinyint DayOfWeek
+        nvarchar DayName
+        tinyint SlotNumber FK
+        int OfferingId FK
+        int RoomId FK
+        int TeacherId FK
+        bit IsVerified
+    }
+
+    CLASSCONFIRMATIONS {
+        int ConfirmationId PK
+        int ScheduleId FK
+        date ClassDate
+        int TeacherId FK
+        nvarchar ConfirmationStatus "Pending, Confirmed, Declined, AutoReleased"
+        datetime2 Deadline
+        datetime2 ConfirmedAt
+    }
+
+    SLOTRESERVATIONS {
+        int ReservationId PK
+        int OriginalScheduleId FK
+        date ClassDate
+        tinyint SlotNumber FK
+        int RoomId FK
+        int ReservingTeacherId FK
+        int TargetOfferingId FK
+        nvarchar Purpose
+        nvarchar ReservationStatus "Pending, Reserved, Cancelled"
+        datetime2 ReservedAt
+    }
+
+    NOTICES {
+        int NoticeId PK
+        nvarchar Title
+        nvarchar AudienceScope "All, Department, Semester, Section"
+        int DepartmentId FK
+        int SemesterId FK
+        int SectionId FK
+        int AuthorUserId FK
+        nvarchar AuthorRole
+    }
+
+    ASSIGNMENTS {
+        int AssignmentId PK
+        int OfferingId FK
+        int TeacherId FK
+        nvarchar Title
+        datetime2 Deadline
+        decimal MaxMarks
+    }
+
+    ASSIGNMENTSUBMISSIONS {
+        int SubmissionId PK
+        int AssignmentId FK
+        int StudentId FK
+        datetime2 SubmittedAt
+        bit IsLate
+        int ExtensionId FK
+        decimal MarksAwarded
+        nvarchar Status
+    }

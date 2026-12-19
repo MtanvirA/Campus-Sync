@@ -1,0 +1,72 @@
+@model CampusSync.Web.ViewModels.CourseOfferingCreateEditViewModel
+@{
+    ViewData["Title"] = "Assign Teacher to Course";
+}
+
+<div class="container py-4">
+    <div class="mb-4 pb-2 border-bottom">
+        <h2 class="fw-bold mb-0">Assign Teacher to Course</h2>
+        <p class="text-muted mb-0">Create a course offering linking a primary faculty instructor to an academic section</p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm p-4">
+                <form asp-action="CreateOffering" method="post" asp-antiforgery="true">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-semibold"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="CourseId" class="form-label fw-semibold"></label>
+                        <select asp-for="CourseId" asp-items="Model.Courses" class="form-select">
+                            <option value="">Select Course...</option>
+                        </select>
+                        <span asp-validation-for="CourseId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="SemesterId" class="form-label fw-semibold"></label>
+                            <select asp-for="SemesterId" asp-items="Model.Semesters" class="form-select">
+                                <option value="">Select Semester...</option>
+                            </select>
+                            <span asp-validation-for="SemesterId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SectionId" class="form-label fw-semibold"></label>
+                            <select asp-for="SectionId" asp-items="Model.Sections" class="form-select">
+                                <option value="">Select Section...</option>
+                            </select>
+                            <span asp-validation-for="SectionId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PrimaryTeacherId" class="form-label fw-semibold"></label>
+                        <select asp-for="PrimaryTeacherId" asp-items="Model.Teachers" class="form-select">
+                            <option value="">Select Assigned Faculty Member...</option>
+                        </select>
+                        <span asp-validation-for="PrimaryTeacherId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MaxStudents" class="form-label fw-semibold"></label>
+                        <input asp-for="MaxStudents" class="form-control" type="number" min="1" max="200" />
+                        <span asp-validation-for="MaxStudents" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Offerings" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Assign Teacher</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

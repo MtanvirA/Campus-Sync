@@ -1,1 +1,175 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Resources | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><main class="page-shell"><div class="page-header dashboard-intro"><div><p class="eyebrow">Course workspace</p><h1>Resources</h1><p>Course materials shared by your teachers.</p></div><a class="button secondary-button" href="dashboard.html">Back to overview</a></div><section class="dashboard-card"><div class="card-header"><div><h2>Available materials</h2><p>System Analysis &amp; Design · Section A</p></div><select aria-label="Filter resources"><option>All courses</option><option>System Analysis &amp; Design</option><option>Database Systems</option></select></div><ul class="activity-list"><li class="activity-item"><span class="activity-icon">⌁</span><div><strong>Requirements Engineering notes</strong><small>PDF · 2.4 MB · Uploaded by Dr. Ayesha Rahman yesterday</small></div><a class="row-action" href="#">Download</a></li><li class="activity-item"><span class="activity-icon">⌁</span><div><strong>Use case diagram examples</strong><small>PDF · 1.1 MB · Uploaded by Dr. Ayesha Rahman 3 days ago</small></div><a class="row-action" href="#">Download</a></li><li class="activity-item"><span class="activity-icon">⌁</span><div><strong>Week 04 lecture slides</strong><small>PPTX · 4.8 MB · Uploaded by Dr. Farhan Kabir last week</small></div><a class="row-action" href="#">Download</a></li></ul></section></main><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resources | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Course workspace</p>
+        <h1>Resources</h1>
+        <p>Course materials and lecture slides shared by your teachers (BR-09, BR-12).</p>
+      </div>
+      <a class="button secondary-button" href="dashboard.html">Back to overview</a>
+    </div>
+
+    <section class="dashboard-card">
+      <div class="card-header">
+        <div>
+          <h2>Available materials</h2>
+          <p>Read-only student access · Modification restricted to teacher/admin (BR-12)</p>
+        </div>
+        <select aria-label="Filter resources" id="resource-filter-course" style="padding:6px 12px; font-size:12px; border-radius:6px; border:1px solid var(--color-border);">
+          <option value="All">All courses</option>
+        </select>
+      </div>
+
+      <ul class="activity-list" id="student-resource-list">
+        <li class="activity-item" style="color:var(--color-text-muted); padding:24px; text-align:center;">
+          Loading course resources from server...
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/student-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole(["Student", "ClassRepresentative"]);
+        if (!authorized) return;
+      }
+      const list = document.getElementById("student-resource-list");
+      const filter = document.getElementById("resource-filter-course");
+      let enrolledCourses = [];
+
+      async function initCourses() {
+        try {
+          const res = await window.StudentApi.getMyCourses();
+          if (res && res.success && Array.isArray(res.data)) {
+            enrolledCourses = res.data;
+          } else if (Array.isArray(res)) {
+            enrolledCourses = res;
+          }
+
+          if (filter && enrolledCourses.length > 0) {
+            filter.innerHTML = '<option value="All">All courses</option>' +
+              enrolledCourses.map(c => `
+                <option value="${c.offeringId}">${c.courseCode} · ${c.courseTitle}</option>
+              `).join('');
+          }
+        } catch (err) {
+          console.warn("Failed to load enrolled courses:", err);
+        }
+      }
+
+      async function renderResources() {
+        if (!list) return;
+        list.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:24px; text-align:center;">Loading materials...</li>';
+
+        const selected = filter ? filter.value : "All";
+        let resources = [];
+
+        try {
+          if (selected === "All") {
+            if (enrolledCourses.length === 0) {
+              await initCourses();
+            }
+            if (enrolledCourses.length > 0) {
+              const results = await Promise.all(
+                enrolledCourses.map(c => window.StudentApi.getResources(c.offeringId).catch(() => []))
+              );
+              results.forEach((rList, idx) => {
+                const c = enrolledCourses[idx];
+                const listItems = Array.isArray(rList) ? rList : (rList && rList.data ? rList.data : []);
+                listItems.forEach(item => {
+                  if (!item.courseCode && c) item.courseCode = c.courseCode;
+                  resources.push(item);
+                });
+              });
+            }
+          } else {
+            const res = await window.StudentApi.getResources(selected);
+            resources = Array.isArray(res) ? res : (res && res.data ? res.data : []);
+            const matchedCourse = enrolledCourses.find(c => String(c.offeringId) === String(selected));
+            resources.forEach(item => {
+              if (!item.courseCode && matchedCourse) item.courseCode = matchedCourse.courseCode;
+            });
+          }
+
+          if (!resources.length) {
+            list.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:24px; text-align:center;">No resources found for the selected course filter.</li>';
+            return;
+          }
+
+          list.innerHTML = resources.map(res => {
+            const title = res.title || res.resourceTitle || "Course Resource";
+            const fileType = res.fileType || (res.downloadUrl || res.fileUrl ? (res.downloadUrl || res.fileUrl).split('.').pop().toUpperCase() : 'PDF');
+            const size = typeof res.fileSize === "string" ? res.fileSize : (typeof res.fileSize === "number" ? `${(res.fileSize / (1024 * 1024)).toFixed(1)} MB` : 'Material');
+            const courseCode = res.courseCode || res.courseId || "Enrolled Course";
+            const uploader = res.uploadedByName || res.uploaderName || res.uploadedBy || 'Course Teacher';
+            const dateVal = res.uploadedAt || res.createdAt;
+            const dateStr = dateVal ? new Date(dateVal).toLocaleDateString() : (res.date || 'Recent');
+            const rawDownloadUrl = window.StudentApi?.getResourceDownloadUrl
+              ? window.StudentApi.getResourceDownloadUrl(res.resourceId)
+              : (res.downloadUrl || res.fileUrl || `/Resource/Download?id=${res.resourceId}`);
+            const downloadUrl = window.ApiClient ? window.ApiClient.resolveUrl(rawDownloadUrl) : rawDownloadUrl;
+            const fileExists = res.fileExists !== false;
+
+            return `
+              <li class="activity-item" style="padding:12px 14px; border-bottom:1px solid #edf0f4;">
+                <span class="activity-icon">📄</span>
+                <div style="flex:1;">
+                  <strong style="color:var(--color-text); font-size:13px;">${escapeHtml(title)}</strong>
+                  <small style="display:block; color:var(--color-text-muted); font-size:11px; margin-top:2px;">
+                    ${escapeHtml(fileType)} · ${escapeHtml(size)} · <strong>${escapeHtml(courseCode)}</strong> · Uploaded by ${escapeHtml(uploader)} · ${escapeHtml(dateStr)}
+                  </small>
+                </div>
+                ${fileExists ? `
+                  <a class="button secondary-button" style="padding:6px 14px; font-size:12px; text-decoration:none;" href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener noreferrer">
+                    ⬇ Download
+                  </a>
+                ` : `
+                  <span style="font-size:11px; color:var(--color-text-muted); padding:6px 12px; border:1px solid #e2e8f0; border-radius:4px;">
+                    Unavailable
+                  </span>
+                `}
+              </li>
+            `;
+          }).join('');
+        } catch (err) {
+          list.innerHTML = `<li class="activity-item" style="color:var(--color-danger, #ef4444); padding:24px; text-align:center;">Failed to load resources: ${escapeHtml(err.message || 'Server error')}</li>`;
+        }
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      if (filter) {
+        filter.addEventListener("change", renderResources);
+      }
+
+      await initCourses();
+      await renderResources();
+    });
+  </script>
+</body>
+</html>

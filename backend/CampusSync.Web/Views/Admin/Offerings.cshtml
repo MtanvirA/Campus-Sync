@@ -1,0 +1,126 @@
+@model IEnumerable<CampusSync.Web.ViewModels.CourseOfferingItemViewModel>
+@{
+    ViewData["Title"] = "Teacher Assignments & Offerings";
+    var semesters = ViewBag.Semesters as IEnumerable<SelectListItem>;
+    var departments = ViewBag.Departments as IEnumerable<SelectListItem>;
+    var sections = ViewBag.Sections as IEnumerable<SelectListItem>;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-0">Teacher Assignments &amp; Course Offerings</h2>
+            <p class="text-muted mb-0">Map primary faculty instructors to course sections and semesters</p>
+        </div>
+        <div>
+            <a asp-action="CreateOffering" class="btn btn-danger fw-bold">+ Assign Teacher to Course</a>
+        </div>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm p-3 mb-4 bg-light">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-auto">
+                <label class="col-form-label fw-semibold">Filter:</label>
+            </div>
+            <div class="col-auto">
+                <select name="semesterId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Semesters</option>
+                    @if (semesters != null)
+                    {
+                        foreach (var s in semesters)
+                        {
+                            <option value="@s.Value" selected="@s.Selected">@s.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <select name="departmentId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Departments</option>
+                    @if (departments != null)
+                    {
+                        foreach (var d in departments)
+                        {
+                            <option value="@d.Value" selected="@d.Selected">@d.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <select name="sectionId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Sections</option>
+                    @if (sections != null)
+                    {
+                        foreach (var sec in sections)
+                        {
+                            <option value="@sec.Value" selected="@sec.Selected">@sec.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Course</th>
+                        <th>Semester / Batch</th>
+                        <th>Section</th>
+                        <th>Assigned Primary Teacher</th>
+                        <th>Enrollment</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No teacher assignments found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var off in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong class="text-primary">@off.CourseCode</strong><br />
+                                    <small class="text-muted">@off.CourseTitle (@off.Credits cr)</small>
+                                </td>
+                                <td>@off.SemesterTitle <small class="text-muted">(@off.Batch)</small></td>
+                                <td><span class="badge bg-primary">Section @off.SectionName</span></td>
+                                <td class="fw-semibold text-dark">
+                                    👨‍🏫 @off.PrimaryTeacherName
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">@off.EnrolledStudentsCount / @off.MaxStudents</span>
+                                    <a asp-action="Enrollments" asp-route-offeringId="@off.OfferingId" class="btn btn-sm btn-link p-0 ms-1 small">View Roster</a>
+                                </td>
+                                <td>
+                                    <span class="badge @(off.IsActive ? "bg-success" : "bg-danger")">
+                                        @(off.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="EditOffering" asp-route-id="@off.OfferingId" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                                    <form asp-action="ToggleOfferingStatus" asp-route-id="@off.OfferingId" method="post" class="d-inline" asp-antiforgery="true">
+                                        <button type="submit" class="btn btn-sm @(off.IsActive ? "btn-outline-warning text-dark" : "btn-outline-success")">
+                                            @(off.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/CampusSync.Tests/CampusSync.Tests.csproj" />
+    <Project Path="backend/CampusSync.Web/CampusSync.Web.csproj" />
+  </Folder>
+</Solution>

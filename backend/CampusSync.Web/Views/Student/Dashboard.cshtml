@@ -1,0 +1,80 @@
+@model CampusSync.Web.ViewModels.StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Student Portal";
+}
+
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary px-3 py-2 text-uppercase fs-6">Student Portal</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Authorized Session</span>
+            </div>
+            <h2 class="mt-2 mb-0 fw-bold">Welcome, @Model.FullName</h2>
+            <p class="text-muted mb-0">ID: @Model.StudentIdNumber &middot; @Model.DepartmentName</p>
+        </div>
+        <div>
+            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sign Out</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Academic Profile Linkage -->
+    <div class="card border-0 shadow-sm mb-4 bg-light">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3 text-secondary">Academic Profile Resolution</h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Identity User ID</small>
+                    <span class="fw-bold">@Model.UserId</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Student Profile ID</small>
+                    <span class="badge bg-primary fs-6">Student #@Model.StudentId</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Assigned Section</small>
+                    <span class="fw-bold">Section @Model.SectionName (@Model.Batch)</span>
+                </div>
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Institutional Email</small>
+                    <span class="fw-bold">@Model.Email</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Quick Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small text-uppercase fw-semibold">Enrolled Courses</div>
+                <div class="display-6 fw-bold text-primary my-2">@Model.EnrolledCoursesCount</div>
+                <small class="text-muted">Current semester enrollments</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small text-uppercase fw-semibold">Dynamic Timetable</div>
+                <div class="display-6 fw-bold text-success my-2">Ready</div>
+                <small class="text-muted">Connected to Section @Model.SectionName</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center p-3">
+                <div class="text-muted small text-uppercase fw-semibold">Security Boundary</div>
+                <div class="display-6 fw-bold text-secondary my-2">Enforced</div>
+                <small class="text-muted">[Authorize(Roles = "Student")]</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-primary border-0 shadow-sm">
+        <h5 class="alert-heading fw-bold mb-1">Student Authorization Boundary Enforced</h5>
+        <p class="mb-0 small">
+            Your server-side Identity claim is mapped directly to <code>StudentId = @Model.StudentId</code> in Section @Model.SectionName. You cannot access faculty or administrative endpoints.
+        </p>
+    </div>
+</div>

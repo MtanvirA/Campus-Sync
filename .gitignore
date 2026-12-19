@@ -1,39 +1,71 @@
-# Visual Studio
+# ==============================================================================
+# Campus Sync - .gitignore
+# ==============================================================================
+
+# .NET Build Outputs & Visual Studio / IDE Metadata
+[Bb]in/
+[Oo]bj/
+**/bin/
+**/obj/
 .vs/
+**/.vs/
+.idea/
 *.user
+*.userosscache
+*.sln.docstates
 *.suo
+*.swp
+*~
 
-# Build output
-bin/
-obj/
+# Testing, Coverage & Benchmarks
+[Tt]est[Rr]esults/
+**/TestResults/
+BenchmarkDotNet.Artifacts/
+playwright-report/
+test-results/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
 
-# ASP.NET / .NET
-appsettings.Development.json
-
-# Node / package managers
+# Node & Frontend Tooling
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+dist/
 
-# Environment / secrets
+# Logs & Temporary Files
+[Ll]og/
+[Ll]ogs/
+*.log
+*.tmp
+*.temp
+*.bak
+
+# Secrets & Local Configuration
 .env
 .env.*
 !.env.example
+appsettings.Development.json
+appsettings.*.local.json
+secrets.json
 
-# OS files
-.DS_Store
-Thumbs.db
-
-# IDE files
-.idea/
-
-# Temporary files
-*.tmp
-*.temp
-*.log
-
-# Local database files
+# Local Databases
+*.mdf
+*.ldf
+*.ndf
 *.db
 *.sqlite
 *.sqlite3
+
+# Runtime Application Data & User Uploads (keep README/.gitkeep)
+backend/CampusSync.Web/App_Data/Resources/**
+backend/CampusSync.Web/App_Data/Submissions/**
+!backend/CampusSync.Web/App_Data/README.md
+!**/.gitkeep
+
+# Operating System Generated Files
+.DS_Store
+Thumbs.db
+desktop.ini

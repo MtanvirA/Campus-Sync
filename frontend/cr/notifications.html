@@ -1,1 +1,179 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Notifications | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><main class="page-shell"><div class="page-header dashboard-intro"><div><p class="eyebrow">Class representative workspace</p><h1>Notifications</h1><p>Stay informed about schedule changes and department updates.</p></div><button class="button secondary-button" data-mark-read>Mark all as read</button></div><section class="dashboard-card"><ul class="activity-list" data-notification-list><li class="activity-item"><span class="activity-icon">↗</span><div><strong>Room 105 was released</strong><small>Software Engineering · 1 hr ago</small></div><span class="status-badge warning">New</span></li><li class="activity-item"><span class="activity-icon">!</span><div><strong>Midterm outline published</strong><small>Database Systems · Yesterday</small></div><span class="status-badge warning">New</span></li><li class="activity-item"><span class="activity-icon">+</span><div><strong>Notice published successfully</strong><small>Section A · Monday</small></div></li></ul></section></main><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script><script>document.querySelector('[data-mark-read]').addEventListener('click', function() { document.querySelectorAll('[data-notification-list] .status-badge').forEach(function(badge) { badge.remove(); }); this.textContent = 'All notifications read'; });</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Class representative workspace</p>
+        <h1>Notifications</h1>
+        <p id="cr-notif-subtext">Stay informed about your section schedule changes, cancellations, and department updates (BR-10).</p>
+      </div>
+      <div class="quick-actions">
+        <button class="button secondary-button" id="cr-mark-read">Mark all as read</button>
+        <a class="button secondary-button" href="dashboard.html">Back to overview</a>
+      </div>
+    </div>
+
+    <section class="dashboard-card">
+      <div class="card-header">
+        <div>
+          <h2 id="cr-notif-card-heading">Section Activity &amp; Schedule Alerts</h2>
+          <p>Real-time notifications synchronized with teacher confirmations and announcements</p>
+        </div>
+      </div>
+      <ul class="activity-list" id="cr-notifications-list">
+        <li style="padding:16px; text-align:center; color:var(--color-text-muted);">Loading notifications...</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cr-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole("ClassRepresentative");
+        if (!authorized) return;
+      }
+      const container = document.getElementById("cr-notifications-list");
+      const markBtn = document.getElementById("cr-mark-read");
+      const subtext = document.getElementById("cr-notif-subtext");
+      const heading = document.getElementById("cr-notif-card-heading");
+      let notifications = [];
+
+      async function loadProfileHeader() {
+        try {
+          const res = await window.CrApi.getProfile();
+          const p = res && res.data ? res.data : res;
+          if (p && p.representedSectionName) {
+            if (subtext) subtext.textContent = `Stay informed about ${p.representedSectionName} schedule changes, cancellations, and department updates (BR-10).`;
+            if (heading) heading.textContent = `${p.representedSectionName} Activity & Schedule Alerts`;
+          }
+        } catch (e) {}
+      }
+
+      async function renderNotifications() {
+        if (!container) return;
+        container.innerHTML = '<li style="padding:16px; text-align:center; color:var(--color-text-muted);">Loading notifications from server...</li>';
+
+        try {
+          const res = await window.CrApi.getNotifications(100);
+          notifications = Array.isArray(res) ? res : (res && res.data ? res.data : []);
+
+          if (!notifications.length) {
+            container.innerHTML = '<li style="padding:16px; text-align:center; color:var(--color-text-muted);">No active notifications for your section.</li>';
+            return;
+          }
+
+          container.innerHTML = notifications.map(n => {
+            const id = n.notificationId || n.id;
+            const isUnread = !n.isRead && !n.read;
+            const title = n.title || 'Notification';
+            const message = n.message || n.text || '';
+            const type = n.type || 'info';
+            const timeStr = n.createdAtDhaka || (n.createdAt ? new Date(n.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) + " BST" : (n.time || 'Recent'));
+            const targetUrl = (n.targetUrl && String(n.targetUrl).startsWith('/')) ? n.targetUrl : null;
+
+            let icon = "!";
+            if (type === "success") icon = "✓";
+            else if (type === "danger" || type === "cancellation") icon = "✕";
+            else if (type === "warning") icon = "◷";
+            else if (type === "info") icon = "◇";
+
+            return `
+              <li class="activity-item" style="${isUnread ? 'background:#f8fafc; border-left: 3px solid var(--color-primary);' : ''}">
+                <span class="activity-icon">${icon}</span>
+                <div style="flex:1;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong>${escapeHtml(title)}</strong>
+                    ${isUnread ? '<span class="status-badge warning" style="font-size:11px;">New</span>' : '<span class="status-badge" style="font-size:11px; opacity:0.6;">Read</span>'}
+                  </div>
+                  <p style="margin:2px 0; color:var(--color-text-secondary); font-size:13px;">${escapeHtml(message)}</p>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:8px;">
+                    <small style="color:var(--color-text-muted);">${escapeHtml(timeStr)}</small>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                      ${targetUrl ? `<a class="button secondary-button" style="padding:2px 8px; font-size:10px; text-decoration:none;" href="${escapeHtml(targetUrl)}">Open</a>` : ''}
+                      ${isUnread ? `<button class="button secondary-button" style="padding:2px 8px; font-size:10px;" data-read-single="${id}">Mark read</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+              </li>
+            `;
+          }).join("");
+
+          container.querySelectorAll('[data-read-single]').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+              const notifId = e.currentTarget.getAttribute('data-read-single');
+              try {
+                await window.CrApi.markNotificationRead(notifId);
+                const found = notifications.find(x => String(x.notificationId || x.id) === String(notifId));
+                if (found) {
+                  found.isRead = true;
+                  found.read = true;
+                }
+                renderNotifications();
+                window.CampusSyncNotifications?.refreshUnreadCount();
+              } catch (err) {
+                console.warn("Failed to mark notification read:", err);
+              }
+            });
+          });
+        } catch (err) {
+          container.innerHTML = `<li style="padding:16px; text-align:center; color:var(--color-danger, #ef4444);"><p style="margin-bottom:8px;">Failed to load notifications: ${escapeHtml(err.message || 'Server error')}</p><button type="button" class="button secondary-button" id="retry-cr-notifs">Retry</button></li>`;
+          document.getElementById('retry-cr-notifs')?.addEventListener('click', renderNotifications);
+        }
+      }
+
+      if (markBtn) {
+        markBtn.addEventListener("click", async () => {
+          try {
+            markBtn.disabled = true;
+            markBtn.textContent = "Updating...";
+            await window.CrApi.markAllNotificationsRead();
+            notifications.forEach(n => {
+              n.isRead = true;
+              n.read = true;
+            });
+            await renderNotifications();
+            window.CampusSyncNotifications?.refreshUnreadCount();
+            markBtn.textContent = "All notifications read";
+          } catch (err) {
+            if (window.UiUtils?.showToast) {
+              window.UiUtils.showToast("Failed to mark notifications read: " + (err.message || 'Error'), true);
+            } else {
+              container.insertAdjacentHTML('afterbegin', `<li style="padding:10px; color:var(--color-danger, #ef4444);">Failed to mark notifications read: ${escapeHtml(err.message || 'Error')}</li>`);
+            }
+            markBtn.disabled = false;
+            markBtn.textContent = "Mark all as read";
+          }
+        });
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      await loadProfileHeader();
+      await renderNotifications();
+    });
+  </script>
+</body>
+</html>

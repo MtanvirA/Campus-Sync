@@ -1,0 +1,44 @@
+@model CampusSync.Web.ViewModels.CourseEnrollmentCreateViewModel
+@{
+    ViewData["Title"] = "Enroll Student in Course";
+}
+
+<div class="container py-4">
+    <div class="mb-4 pb-2 border-bottom">
+        <h2 class="fw-bold mb-0">Enroll Student in Course (BR-09)</h2>
+        <p class="text-muted mb-0">Add an eligible active student to an active course offering</p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm p-4">
+                <form asp-action="CreateEnrollment" method="post" asp-antiforgery="true">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-semibold"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="OfferingId" class="form-label fw-semibold"></label>
+                        <select asp-for="OfferingId" asp-items="Model.CourseOfferings" class="form-select">
+                            <option value="">Select Course Offering...</option>
+                        </select>
+                        <span asp-validation-for="OfferingId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="StudentId" class="form-label fw-semibold"></label>
+                        <select asp-for="StudentId" asp-items="Model.Students" class="form-select">
+                            <option value="">Select Student...</option>
+                        </select>
+                        <span asp-validation-for="StudentId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Enrollments" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Enroll Student</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

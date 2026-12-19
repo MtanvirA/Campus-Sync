@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Campus Sync — Backend Foundation";
+}
+
+<div class="container py-5">
+    <div class="p-5 mb-4 bg-light rounded-3 shadow-sm border">
+        <div class="container-fluid py-3">
+            <span class="badge bg-primary mb-2 px-3 py-2">Phase 3A: Backend Foundation</span>
+            <h1 class="display-5 fw-bold text-dark">Campus Sync Backend</h1>
+            <p class="col-md-9 fs-5 text-muted">
+                Dynamic Schedule Confirmation & Resource Management System for the Department of Computer Science & Engineering, Patuakhali Science and Technology University (PSTU).
+            </p>
+            <div class="d-flex gap-3 mt-4">
+                <a asp-action="Status" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-cpu me-2"></i>View Database Health & Diagnostics
+                </a>
+                <a href="/health" target="_blank" class="btn btn-outline-secondary btn-lg px-4">
+                    JSON Health Endpoint
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 py-2">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold text-dark">ASP.NET Core MVC (.NET 8)</h5>
+                    <p class="card-text text-muted">
+                        Enterprise-ready MVC architecture structured with separation of concerns across Models, Entity Configurations, Services, and ViewModels.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold text-dark">Microsoft SQL Server + EF Core</h5>
+                    <p class="card-text text-muted">
+                        Connected to the normalized 3NF <code>CampusSyncDB</code> supporting the 9:00 PM confirmation cutoff, FCFS reservations, and audit retention.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold text-dark">Frontend Boundary</h5>
+                    <p class="card-text text-muted">
+                        Existing completed prototype frontend remains intact. Phase 3B will introduce Identity authentication and API controllers.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

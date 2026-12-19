@@ -1,0 +1,65 @@
+@model CampusSync.Web.ViewModels.SectionCreateEditViewModel
+@{
+    ViewData["Title"] = "Edit Section & Assign CR";
+}
+
+<div class="container py-4">
+    <div class="mb-4 pb-2 border-bottom">
+        <h2 class="fw-bold mb-0">Edit Section &amp; Assign Class Representative</h2>
+        <p class="text-muted mb-0">Update section properties and assign section CR (BR-08)</p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm p-4">
+                <form asp-action="EditSection" method="post" asp-antiforgery="true">
+                    <input type="hidden" asp-for="SectionId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-semibold"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="DepartmentId" class="form-label fw-semibold"></label>
+                        <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select">
+                            <option value="">Select Department...</option>
+                        </select>
+                        <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SemesterId" class="form-label fw-semibold"></label>
+                        <select asp-for="SemesterId" asp-items="Model.Semesters" class="form-select">
+                            <option value="">Select Semester / Batch...</option>
+                        </select>
+                        <span asp-validation-for="SemesterId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SectionName" class="form-label fw-semibold"></label>
+                        <input asp-for="SectionName" class="form-control" />
+                        <span asp-validation-for="SectionName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ClassRepresentativeUserId" class="form-label fw-semibold">Assigned Class Representative (CR)</label>
+                        <select asp-for="ClassRepresentativeUserId" asp-items="Model.AvailableStudents" class="form-select">
+                            <option value="">-- No Class Representative Assigned --</option>
+                        </select>
+                        <span asp-validation-for="ClassRepresentativeUserId" class="text-danger small"></span>
+                        <small class="text-muted d-block mt-1">Assigning a student automatically grants them the ClassRepresentative Identity role scoped to this section (BR-08).</small>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Sections" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary fw-bold px-4">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

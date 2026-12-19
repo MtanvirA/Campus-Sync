@@ -1,2 +1,298 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Class representative dashboard | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><header class="topbar"><div class="topbar-inner"><button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button><a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a><div class="topbar-actions"><input class="search-box" type="search" placeholder="Search notices" aria-label="Search notices"><button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button><div class="profile-menu"><span class="profile-avatar" data-user-avatar>RH</span><span class="profile-info"><strong class="profile-name" data-user-name>Rafiul Hasan</strong><span class="profile-role" data-user-role>Class Representative</span></span><span class="profile-arrow">&#9662;</span></div></div></div></header><div class="app-layout"><aside class="sidebar"><div class="sidebar-section"><p class="sidebar-label">Class workspace</p><nav class="sidebar-nav"><a class="sidebar-link active" href="dashboard.html"><i>◼</i><span>Overview</span></a><a class="sidebar-link" href="schedule.html"><i>≡</i><span>Class schedule</span></a><a class="sidebar-link" href="notices.html"><i>!</i><span>Class notices</span></a><a class="sidebar-link" href="notifications.html"><i>◉</i><span>Notifications</span></a></nav></div><div class="sidebar-section sidebar-footer"><nav class="sidebar-nav"><a class="sidebar-link" href="profile.html"><i>○</i><span>My profile</span></a></nav></div></aside><main class="main-content"><div class="content-container"><div class="page-header dashboard-intro"><div><p class="eyebrow">Class representative workspace</p><h1>Good morning, Rafiul</h1><p>Keep Section A aligned with the latest schedule and notices.</p></div><div class="quick-actions"><a class="button secondary-button" href="schedule.html">View schedule</a><a class="button" href="notices.html">Create notice</a></div></div><div class="summary-grid"><article class="summary-card"><div class="summary-card-top"><span class="summary-label">Today's classes</span><span class="summary-icon">≡</span></div><div class="summary-value">04</div><div class="summary-meta">Section A schedule</div></article><article class="summary-card"><div class="summary-card-top"><span class="summary-label">Active notices</span><span class="summary-icon">!</span></div><div class="summary-value">05</div><div class="summary-meta">2 published this week</div></article><article class="summary-card"><div class="summary-card-top"><span class="summary-label">Schedule changes</span><span class="summary-icon">↗</span></div><div class="summary-value">02</div><div class="summary-meta warning">Needs attention</div></article><article class="summary-card"><div class="summary-card-top"><span class="summary-label">Unread updates</span><span class="summary-icon">◉</span></div><div class="summary-value">03</div><div class="summary-meta">Since yesterday</div></article></div><div class="dashboard-grid"><section class="dashboard-card"><div class="card-header"><div><h2>Class schedule</h2><p>Tuesday, 30 September 2026</p></div><a class="row-action" href="schedule.html">View full schedule &rarr;</a></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Time</th><th>Course</th><th>Room</th><th>Status</th></tr></thead><tbody><tr><td class="schedule-time">09:00</td><td><strong>Database Systems</strong><span class="course-code">CSE 310</span></td><td>Room 204</td><td><span class="status-badge success">Confirmed</span></td></tr><tr><td class="schedule-time">11:00</td><td><strong>System Analysis &amp; Design</strong><span class="course-code">CSE 322</span></td><td>Lab 2</td><td><span class="status-badge warning">Pending</span></td></tr></tbody></table></div></section><section class="dashboard-card"><div class="card-header"><div><h2>Recent notices</h2><p>Updates for your section</p></div><a class="row-action" href="notices.html">Manage notices &rarr;</a></div><ul class="activity-list"><li class="activity-item"><span class="activity-icon">!</span><div><strong>Midterm outline published</strong><small>Database Systems &middot; 1 hr ago</small></div></li><li class="activity-item"><span class="activity-icon">↗</span><div><strong>Lab 2 room change</strong><small>System Analysis &amp; Design &middot; Yesterday</small></div></li><li class="activity-item"><span class="activity-icon">+</span><div><strong>Bring project proposal copies</strong><small>General notice &middot; Monday</small></div></li></ul></section></div></div></main></div><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class representative dashboard | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button>
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">CS</span>
+        <span class="brand-name">Campus <span>Sync</span></span>
+      </a>
+      <div class="topbar-actions">
+        <button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button>
+        <div class="profile-menu">
+          <span class="profile-avatar" data-user-avatar>CR</span>
+          <span class="profile-info">
+            <strong class="profile-name" data-user-name>Class Representative</strong>
+            <span class="profile-role" data-user-role>CR</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <p class="sidebar-label">Class workspace</p>
+        <nav class="sidebar-nav">
+          <a class="sidebar-link active" href="dashboard.html"><i>◼</i><span>Overview</span></a>
+          <a class="sidebar-link" href="schedule.html"><i>≡</i><span>Class schedule</span></a>
+          <a class="sidebar-link" href="notices.html"><i>!</i><span>Class notices</span></a>
+          <a class="sidebar-link" href="notifications.html"><i>◉</i><span>Notifications</span></a>
+        </nav>
+      </div>
+      <div class="sidebar-section sidebar-footer">
+        <nav class="sidebar-nav">
+          <a class="sidebar-link" href="../student/dashboard.html"><i>▦</i><span>Student workspace</span></a>
+          <a class="sidebar-link" href="profile.html"><i>○</i><span>My profile</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="content-container">
+        <div class="page-header dashboard-intro">
+          <div>
+            <p class="eyebrow">Class representative workspace</p>
+            <h1 id="cr-welcome-heading">Welcome, Class Representative</h1>
+            <p id="cr-scope-desc">Synchronizing with authoritative academic schedule (BR-08)</p>
+          </div>
+          <div class="quick-actions">
+            <a class="button secondary-button" href="schedule.html">View schedule</a>
+            <a class="button" href="notices.html">+ Create notice</a>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-label">Today's classes</span>
+              <span class="summary-icon">≡</span>
+            </div>
+            <div class="summary-value" id="cr-kpi-classes">--</div>
+            <div class="summary-meta" id="cr-kpi-classes-meta">Live synchronized</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-label">Active notices</span>
+              <span class="summary-icon">!</span>
+            </div>
+            <div class="summary-value" id="cr-kpi-notices">--</div>
+            <div class="summary-meta" id="cr-kpi-notices-meta">Represented section</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-label">Schedule alerts</span>
+              <span class="summary-icon">↗</span>
+            </div>
+            <div class="summary-value" id="cr-kpi-alerts">--</div>
+            <div class="summary-meta warning" id="cr-kpi-alerts-meta">Pending or released</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-label">Unread updates</span>
+              <span class="summary-icon">◉</span>
+            </div>
+            <div class="summary-value" id="cr-kpi-unread">--</div>
+            <div class="summary-meta">Class notifications</div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <h2 id="cr-schedule-heading">Section live schedule</h2>
+                <p id="cr-schedule-date-str">Synchronized routine</p>
+              </div>
+              <a class="row-action" href="schedule.html">View full schedule &rarr;</a>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Course</th>
+                    <th>Room</th>
+                    <th>Teacher</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="cr-today-tbody">
+                  <tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">Loading today's schedule...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="dashboard-card">
+            <div class="card-header">
+              <div>
+                <h2>Recent notices</h2>
+                <p id="cr-notices-subhead">Section announcements</p>
+              </div>
+              <a class="row-action" href="notices.html">Manage notices &rarr;</a>
+            </div>
+            <ul class="activity-list" id="cr-recent-notices">
+              <li class="activity-item" style="color:var(--color-text-muted); padding:16px;">Loading notices...</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/cr-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole("ClassRepresentative");
+        if (!authorized) return;
+      }
+
+      async function renderCRDashboard() {
+        const tbody = document.getElementById("cr-today-tbody");
+        const noticesList = document.getElementById("cr-recent-notices");
+        const dateStr = document.getElementById("cr-schedule-date-str");
+        const welcomeHeading = document.getElementById("cr-welcome-heading");
+        const scopeDesc = document.getElementById("cr-scope-desc");
+        const scheduleHeading = document.getElementById("cr-schedule-heading");
+        const noticesSubhead = document.getElementById("cr-notices-subhead");
+
+        try {
+          const res = await window.CrApi.getDashboard();
+          const d = res && res.data ? res.data : res;
+
+          if (!d) throw new Error("No data returned");
+
+          const secName = d.sectionName || d.representedSectionName || "Section";
+          const crName = d.fullName || d.crName || "Class Representative";
+
+          if (welcomeHeading) welcomeHeading.textContent = `Welcome, ${crName}`;
+          if (scopeDesc) scopeDesc.textContent = `Managing Section ${secName} · PSTU Academic Routine (BR-08)`;
+          if (scheduleHeading) scheduleHeading.textContent = `Section ${secName} live schedule`;
+          if (noticesSubhead) noticesSubhead.textContent = `Section ${secName} announcements`;
+
+          // Topbar profile
+          const nameEl = document.querySelector("[data-user-name]");
+          const roleEl = document.querySelector("[data-user-role]");
+          const avatarEl = document.querySelector("[data-user-avatar]");
+          const topbarBadge = document.querySelector('[data-notification-count]');
+
+          if (nameEl) nameEl.textContent = crName;
+          if (roleEl) roleEl.textContent = `CR · Section ${secName}`;
+          if (avatarEl && crName) {
+            avatarEl.textContent = crName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+          }
+          if (topbarBadge) {
+            topbarBadge.textContent = d.unreadNotificationsCount ? String(d.unreadNotificationsCount) : '';
+          }
+
+          // Date string
+          if (dateStr) {
+            const today = new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+            dateStr.textContent = `${today} · Section ${secName}`;
+          }
+
+          // Today's classes
+          const rawSchedule = Array.isArray(d.todaySchedule) ? d.todaySchedule : (Array.isArray(d.todayClasses) ? d.todayClasses : []);
+          const nextTeachingSchedule = Array.isArray(d.nextTeachingDaySchedule) ? d.nextTeachingDaySchedule : [];
+          const classes = rawSchedule.length ? rawSchedule : nextTeachingSchedule;
+
+          // KPIs
+          const kpiClasses = document.getElementById("cr-kpi-classes");
+          const kpiNotices = document.getElementById("cr-kpi-notices");
+          const kpiAlerts = document.getElementById("cr-kpi-alerts");
+          const kpiUnread = document.getElementById("cr-kpi-unread");
+
+          const noticesArray = Array.isArray(d.recentNotices) ? d.recentNotices : [];
+          const alertsCount = classes.filter(c => c.confirmationStatus === "Pending" || c.status === "Pending" || c.status === "Released").length;
+
+          if (kpiClasses) kpiClasses.textContent = String(classes.length).padStart(2, "0");
+          if (kpiNotices) kpiNotices.textContent = String(noticesArray.length).padStart(2, "0");
+          if (kpiAlerts) kpiAlerts.textContent = String(alertsCount).padStart(2, "0");
+          if (kpiUnread) kpiUnread.textContent = String(d.unreadNotificationsCount || 0).padStart(2, "0");
+
+          if (tbody) {
+            if (!classes.length) {
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">No classes scheduled for today.</td></tr>';
+            } else {
+              tbody.innerHTML = classes.map(item => {
+                const statusStr = item.confirmationStatus || item.status || "Scheduled";
+                let badgeClass = "success";
+                if (item.isReleased || statusStr === "Released" || statusStr === "Cancelled" || statusStr === "Declined") {
+                  badgeClass = "danger";
+                } else if (item.isReservation || item.isExtra || statusStr === "Extra / Makeup") {
+                  badgeClass = "info";
+                } else if (statusStr === "Pending") {
+                  badgeClass = "warning";
+                }
+
+                const timeStr = item.timeRange || item.time || `${item.startTimeFormatted || ''} - ${item.endTimeFormatted || ''}`;
+                const courseTitle = item.courseTitle || item.courseName || '';
+                const roomStr = item.roomNumber ? `${item.roomNumber}${item.building ? ' (' + item.building + ')' : ''}` : (item.room || '');
+                const teacherStr = item.teacherName || item.teacher || '';
+
+                return `
+                  <tr style="${item.isReleased || statusStr === 'Released' || statusStr === 'Declined' ? 'opacity:0.6; text-decoration:line-through;' : ''}">
+                    <td class="schedule-time">${escapeHtml(timeStr)}</td>
+                    <td>
+                      <strong>${escapeHtml(courseTitle)}</strong>
+                      <span class="course-code">${escapeHtml(item.courseCode || '')}</span>
+                    </td>
+                    <td>${escapeHtml(roomStr)}</td>
+                    <td>${escapeHtml(teacherStr)}</td>
+                    <td><span class="status-badge ${badgeClass}">${escapeHtml(statusStr)}</span></td>
+                  </tr>
+                `;
+              }).join("");
+            }
+          }
+
+          // Recent notices
+          const notices = Array.isArray(d.recentNotices) ? d.recentNotices : [];
+          if (noticesList) {
+            if (!notices.length) {
+              noticesList.innerHTML = `<li class="activity-item"><span class="activity-icon">i</span><div><strong>No notices posted</strong><small>Create an announcement for Section ${escapeHtml(secName)}</small></div></li>`;
+            } else {
+              noticesList.innerHTML = notices.map(n => {
+                const authorStr = n.authorName || n.author || 'CR';
+                const audienceStr = n.audienceScope || n.audience || `Section ${secName}`;
+                const dateStr = n.publishedAt ? new Date(n.publishedAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : (n.date || 'Recent');
+                return `
+                  <li class="activity-item">
+                    <span class="activity-icon">!</span>
+                    <div>
+                      <strong>${escapeHtml(n.title)}</strong>
+                      <small>${escapeHtml(authorStr)} &middot; ${escapeHtml(audienceStr)} &middot; ${escapeHtml(dateStr)}</small>
+                    </div>
+                  </li>
+                `;
+              }).join("");
+            }
+          }
+        } catch (err) {
+          if (tbody) tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--color-danger, #ef4444);">Failed to load dashboard: ${escapeHtml(err.message || 'Error')}</td></tr>`;
+          if (noticesList) noticesList.innerHTML = `<li class="activity-item" style="color:var(--color-danger, #ef4444); padding:16px;">Failed to load notices: ${escapeHtml(err.message || 'Error')}</li>`;
+        }
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      await renderCRDashboard();
+    });
+  </script>
+</body>
+</html>

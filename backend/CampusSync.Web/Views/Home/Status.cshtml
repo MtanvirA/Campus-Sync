@@ -1,0 +1,119 @@
+@model CampusSync.Web.ViewModels.DatabaseStatusViewModel
+@{
+    ViewData["Title"] = "Database & System Status";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-database-check me-2"></i>Campus Sync — Database & Backend Health
+                    </h5>
+                    @if (Model.IsConnected)
+                    {
+                        <span class="badge bg-success px-3 py-2 fs-6">Connected</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger px-3 py-2 fs-6">Disconnected</span>
+                    }
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert @(Model.IsConnected ? "alert-success" : "alert-danger") d-flex align-items-center" role="alert">
+                        <div class="fs-5 me-3">
+                            @(Model.IsConnected ? "✓" : "⚠")
+                        </div>
+                        <div>
+                            <strong>Status:</strong> @Model.DiagnosticMessage
+                            <div class="small text-muted mt-1">Checked at: @Model.CheckedAt.ToString("yyyy-MM-dd HH:mm:ss") UTC</div>
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase text-muted fw-bold mb-3 mt-4">System Environment</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded border">
+                                <small class="text-muted d-block">Database</small>
+                                <span class="fw-bold fs-5 text-primary">@Model.DatabaseName</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded border">
+                                <small class="text-muted d-block">Environment</small>
+                                <span class="fw-bold fs-5 text-dark">@Model.EnvironmentName</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-light rounded border">
+                                <small class="text-muted d-block">Target ORM</small>
+                                <span class="fw-bold fs-5 text-dark">Entity Framework Core 8</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.IsConnected)
+                    {
+                        <h6 class="text-uppercase text-muted fw-bold mb-3">Live Entity Read Diagnostics (3NF Schema)</h6>
+                        <div class="row g-3">
+                            <div class="col-sm-6 col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body">
+                                        <div class="text-muted small">Active Users</div>
+                                        <div class="display-6 fw-bold text-dark">@Model.ActiveUserCount</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body">
+                                        <div class="text-muted small">Active Faculty</div>
+                                        <div class="display-6 fw-bold text-dark">@Model.ActiveTeacherCount</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body">
+                                        <div class="text-muted small">Active Students</div>
+                                        <div class="display-6 fw-bold text-dark">@Model.ActiveStudentCount</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body">
+                                        <div class="text-muted small">Active Courses</div>
+                                        <div class="display-6 fw-bold text-dark">@Model.ActiveCourseCount</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body">
+                                        <div class="text-muted small">Available Rooms / Labs</div>
+                                        <div class="display-6 fw-bold text-dark">@Model.AvailableRoomCount</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body">
+                                        <div class="text-muted small">Master Routine Classes</div>
+                                        <div class="display-6 fw-bold text-dark">@Model.MasterRoutineCount</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-outline-secondary">← Back to Overview</a>
+                        <a asp-action="Status" class="btn btn-primary">Refresh Status</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

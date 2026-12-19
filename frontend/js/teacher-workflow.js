@@ -79,6 +79,15 @@ async function initDeadlineCountdown() {
       }
     } catch (err) {
       console.warn("Could not fetch deadline status:", err);
+      const errText = "Unable to verify cutoff status (API error)";
+      if (countdownEl) {
+        countdownEl.textContent = errText;
+        countdownEl.style.color = "var(--color-danger)";
+      }
+      if (dashCountdownEl) {
+        dashCountdownEl.textContent = errText;
+        dashCountdownEl.style.color = "var(--color-danger)";
+      }
     }
   }
 
@@ -171,20 +180,20 @@ async function initConfirmationsView() {
         actionCell = `<span class="text-muted" style="font-size:11px;">${reason}</span>`;
       }
 
-      const displayTime = entry.slotLabel || entry.formattedTime || (entry.startTime && entry.endTime ? `${entry.startTime} - ${entry.endTime}` : "");
-      const displayDate = entry.classDate || nextTeachingDate;
-      const displayDay = entry.dayName || nextTeachingDayName;
+      const displayTime = escapeHtml(entry.slotLabel || entry.formattedTime || (entry.startTime && entry.endTime ? `${entry.startTime} - ${entry.endTime}` : ""));
+      const displayDate = escapeHtml(entry.classDate || nextTeachingDate);
+      const displayDay = escapeHtml(entry.dayName || nextTeachingDayName);
 
       return `
-        <tr data-schedule-id="${entry.scheduleId}">
+        <tr data-schedule-id="${escapeHtml(entry.scheduleId)}">
           <td>
-            <strong>${entry.courseCode}</strong>
-            <span class="course-code">${entry.courseTitle} · Section ${entry.sectionName}</span>
+            <strong>${escapeHtml(entry.courseCode)}</strong>
+            <span class="course-code">${escapeHtml(entry.courseTitle)} · Section ${escapeHtml(entry.sectionName)}</span>
           </td>
           <td>${displayDate}<br><small class="text-muted">${displayDay}</small></td>
           <td class="schedule-time">${displayTime}</td>
-          <td><strong>${entry.building} ${entry.roomNumber}</strong></td>
-          <td><span class="status-badge ${badgeClass}">${status}</span></td>
+          <td><strong>${escapeHtml(entry.building)} ${escapeHtml(entry.roomNumber)}</strong></td>
+          <td><span class="status-badge ${badgeClass}">${escapeHtml(status)}</span></td>
           <td style="text-align: right">${actionCell}</td>
         </tr>
       `;
@@ -204,6 +213,10 @@ async function initConfirmationsView() {
           await initConfirmationsView();
         } catch (err) {
           notify(err.message || "Could not confirm class.", true);
+          if (err.status === 409 || err.status === 400) {
+            await initConfirmationsView();
+            return;
+          }
           btn.disabled = false;
           btn.textContent = "Confirm";
         }
@@ -219,7 +232,8 @@ async function initConfirmationsView() {
       });
     });
   } catch (err) {
-    container.innerHTML = `<tr><td colspan="6"><div class="empty-state" style="padding:24px; text-align:center; color:var(--color-danger);">Error loading confirmations: ${err.message}</div></td></tr>`;
+    container.innerHTML = `<tr><td colspan="6"><div class="empty-state" style="padding:24px; text-align:center; color:var(--color-danger);"><p style="margin-bottom:10px;">Error loading confirmations: ${escapeHtml(err.message || "Temporary failure")}</p><button class="button secondary-button" type="button" data-retry-confirmations>Retry</button></div></td></tr>`;
+    container.querySelector("[data-retry-confirmations]")?.addEventListener("click", () => initConfirmationsView());
   }
 }
 
@@ -301,12 +315,32 @@ async function initReservationsView() {
 
     function renderTable() {
       const filter = filterSelect ? filterSelect.value : "all";
-      let list = slots;
+      const activeMyRes = myRes
+        .filter(r => r.reservationStatus === "Pending" || r.reservationStatus === "Reserved")
+        .map(r => ({
+          isMineReservation: true,
+          reservationId: r.reservationId,
+          scheduleId: r.originalScheduleId,
+          classDate: r.classDate,
+          dayName: r.classDate ? new Date(`${r.classDate}T00:00:00`).toLocaleDateString("en-US", { weekday: "long" }) : "",
+          slotLabel: r.slotLabel || `${r.startTime} - ${r.endTime}`,
+          startTime: r.startTime,
+          endTime: r.endTime,
+          building: r.building,
+          roomNumber: r.roomNumber,
+          originalSectionName: r.targetSectionName,
+          originalCourseCode: r.targetCourseCode,
+          originalCourseTitle: r.targetCourseTitle,
+          reservationStatus: "Reserved"
+        }));
 
+      let list = [];
       if (filter === "available") {
-        list = list.filter(s => s.reservationStatus === "Available");
+        list = slots;
       } else if (filter === "reserved") {
-        list = list.filter(s => s.reservationStatus === "Reserved");
+        list = activeMyRes;
+      } else {
+        list = [...slots, ...activeMyRes];
       }
 
       if (!list.length) {
@@ -315,20 +349,13 @@ async function initReservationsView() {
       }
 
       container.innerHTML = list.map(entry => {
-        const isReserved = entry.reservationStatus === "Reserved";
-        const isMine = myRes.some(r => r.originalScheduleId === entry.scheduleId && r.classDate === entry.classDate && (r.reservationStatus === "Pending" || r.reservationStatus === "Reserved"));
-
+        const isReserved = entry.isMineReservation || entry.reservationStatus === "Reserved";
         let statusBadge = `<span class="status-badge info">Available</span>`;
         let actionHtml = `<button class="button" data-quick-reserve="${escapeHtml(entry.scheduleId)}" data-date="${escapeHtml(entry.classDate)}">Reserve</button>`;
 
         if (isReserved) {
-          const myActive = myRes.find(r => r.originalScheduleId === entry.scheduleId && r.classDate === entry.classDate && (r.reservationStatus === "Pending" || r.reservationStatus === "Reserved"));
-          statusBadge = `<span class="status-badge ${isMine ? "success" : "warning"}">${isMine ? "Reserved (You)" : "Reserved"}</span>`;
-          if (isMine && myActive) {
-            actionHtml = `<button class="button secondary-button" style="padding:4px 8px; font-size:11px;" data-cancel-reservation="${escapeHtml(myActive.reservationId)}">Cancel</button>`;
-          } else {
-            actionHtml = `<span class="text-muted" style="font-size:11px;">${isMine ? "Confirmed for you" : "Reserved by other faculty"}</span>`;
-          }
+          statusBadge = `<span class="status-badge success">Reserved (You)</span>`;
+          actionHtml = `<button class="button secondary-button" style="padding:4px 8px; font-size:11px;" data-cancel-reservation="${escapeHtml(entry.reservationId)}">Cancel</button>`;
         }
 
         const safeDate = escapeHtml(entry.classDate);
@@ -534,7 +561,7 @@ function initCascadingReservationBuilder(slots, courses) {
   const timeLabel = (entry) => `${entry.classDate} (${entry.dayName}) · ${entry.slotLabel || `${entry.startTime}-${entry.endTime}`}`;
 
   // Only offer available released slots for new reservations
-  const availableSlots = (slots || []).filter(s => s.reservationStatus === "Available");
+  let availableSlots = (slots || []).filter(s => s.reservationStatus === "Available");
 
   if (dateInput) {
     const todayStr = new Date().toISOString().split("T")[0];
@@ -546,7 +573,7 @@ function initCascadingReservationBuilder(slots, courses) {
   }
 
   if (datePickerBtn && dateInput) {
-    datePickerBtn.addEventListener("click", () => {
+    datePickerBtn.onclick = () => {
       try {
         if (typeof dateInput.showPicker === "function") {
           dateInput.showPicker();
@@ -556,7 +583,7 @@ function initCascadingReservationBuilder(slots, courses) {
       } catch {
         dateInput.focus();
       }
-    });
+    };
   }
 
   function populateTimeSlots(filterDate = null) {
@@ -673,10 +700,16 @@ function initCascadingReservationBuilder(slots, courses) {
   }
 
   if (dateInput) {
-    dateInput.addEventListener("change", () => {
+    dateInput.onchange = async () => {
+      try {
+        const freshSlots = await window.TeacherApi.getReleasedSlots(dateInput.value || null);
+        availableSlots = (Array.isArray(freshSlots) ? freshSlots : []).filter(s => s.reservationStatus === "Available");
+      } catch (err) {
+        notify(err.message || "Failed to refresh released slots for selected date.", true);
+      }
       populateTimeSlots(dateInput.value);
       refresh();
-    });
+    };
   }
 
   [timeSelect, roomSelect, semesterSelect, courseSelect].forEach(select => {
@@ -771,6 +804,10 @@ async function initTeacherDashboardView() {
           await initTeacherDashboardView();
         } catch (err) {
           notify(err.message || "Could not confirm class.", true);
+          if (err.status === 409 || err.status === 400) {
+            await initConfirmationsView();
+            return;
+          }
           btn.disabled = false;
           btn.textContent = "Confirm";
         }

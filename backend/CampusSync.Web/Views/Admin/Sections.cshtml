@@ -1,0 +1,116 @@
+@model IEnumerable<CampusSync.Web.ViewModels.SectionItemViewModel>
+@{
+    ViewData["Title"] = "Academic Sections & CRs";
+    var departments = ViewBag.Departments as IEnumerable<SelectListItem>;
+    var semesters = ViewBag.Semesters as IEnumerable<SelectListItem>;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="fw-bold mb-0">Academic Sections &amp; Class Representatives</h2>
+            <p class="text-muted mb-0">Manage departmental student cohorts and section delegation (BR-08)</p>
+        </div>
+        <div>
+            <a asp-action="CreateSection" class="btn btn-danger fw-bold">+ Add Section</a>
+        </div>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm p-3 mb-4 bg-light">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-auto">
+                <label class="col-form-label fw-semibold">Filter:</label>
+            </div>
+            <div class="col-auto">
+                <select name="departmentId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Departments</option>
+                    @if (departments != null)
+                    {
+                        foreach (var d in departments)
+                        {
+                            <option value="@d.Value" selected="@d.Selected">@d.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <select name="semesterId" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">All Semesters</option>
+                    @if (semesters != null)
+                    {
+                        foreach (var s in semesters)
+                        {
+                            <option value="@s.Value" selected="@s.Selected">@s.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Department</th>
+                        <th>Semester / Batch</th>
+                        <th>Section</th>
+                        <th>Class Representative (CR)</th>
+                        <th>Students</th>
+                        <th>Offerings</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">No sections found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var sec in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@sec.DepartmentCode</td>
+                                <td>@sec.SemesterTitle <small class="text-muted">(@sec.Batch)</small></td>
+                                <td><span class="badge bg-primary fs-6">Section @sec.SectionName</span></td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(sec.ClassRepresentativeName))
+                                    {
+                                        <span class="badge bg-warning text-dark">@sec.ClassRepresentativeName (CR)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">None Assigned</span>
+                                    }
+                                </td>
+                                <td><span class="badge bg-secondary">@sec.StudentsCount</span></td>
+                                <td><span class="badge bg-secondary">@sec.OfferingsCount</span></td>
+                                <td>
+                                    <span class="badge @(sec.IsActive ? "bg-success" : "bg-danger")">
+                                        @(sec.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="EditSection" asp-route-id="@sec.SectionId" class="btn btn-sm btn-outline-primary me-1">Edit / Assign CR</a>
+                                    <form asp-action="ToggleSectionStatus" asp-route-id="@sec.SectionId" method="post" class="d-inline" asp-antiforgery="true">
+                                        <button type="submit" class="btn btn-sm @(sec.IsActive ? "btn-outline-warning text-dark" : "btn-outline-success")">
+                                            @(sec.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

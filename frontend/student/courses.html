@@ -1,1 +1,379 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>My courses | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><main class="page-shell"><div class="page-header dashboard-intro"><div><p class="eyebrow">Student workspace</p><h1>My courses</h1><p>Access resources, notices, assignments, and discussions for your enrolled courses.</p></div><a class="button secondary-button" href="dashboard.html">Back to overview</a></div><section class="dashboard-card"><div class="card-header"><div><h2>Course workspace</h2><p>Current semester enrollment</p></div><select aria-label="Select course"><option>CSE 322 · System Analysis &amp; Design</option><option>CSE 310 · Database Systems</option><option>CSE 306 · Computer Networks</option></select></div><div class="workspace-tabs"><button class="workspace-tab active">Overview</button><button class="workspace-tab">Resources</button><button class="workspace-tab">Notices</button><button class="workspace-tab">Assignments</button><button class="workspace-tab">Discussion</button></div><div class="course-overview"><div><span class="eyebrow">CSE 322 · Section A</span><h2>System Analysis &amp; Design</h2><p>Dr. Ayesha Rahman · 36 students · Next class Tuesday, 11:00 AM</p></div><a class="button" href="resources.html">Open resources</a></div></section><section class="dashboard-grid"><article class="dashboard-card"><div class="card-header"><h2>Latest notice</h2><a class="row-action" href="notices.html">All notices &rarr;</a></div><ul class="activity-list"><li class="activity-item"><span class="activity-icon">!</span><div><strong>Project proposal guidelines</strong><small>Posted by Dr. Ayesha Rahman · 2 hrs ago</small></div></li></ul></article><article class="dashboard-card"><div class="card-header"><h2>Next deadline</h2><a class="row-action" href="assignments.html">View assignments &rarr;</a></div><ul class="activity-list"><li class="activity-item"><span class="activity-icon">□</span><div><strong>Project proposal</strong><small>Due 04 October 2026 · 28 of 36 submitted</small></div></li></ul></article></section></main><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My courses | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Student workspace</p>
+        <h1>My courses</h1>
+        <p>Access resources, notices, assignments, and discussions for your enrolled courses (BR-09).</p>
+      </div>
+      <a class="button secondary-button" href="dashboard.html">Back to overview</a>
+    </div>
+
+    <section class="dashboard-card">
+      <div class="card-header">
+        <div>
+          <h2>Course workspace</h2>
+          <p>Current semester enrollment · PSTU CSE 2023-2024 (Section A)</p>
+        </div>
+        <select aria-label="Select course" id="course-select">
+          <option value="CIT 221">CIT 221 · Information System Analysis and Design</option>
+          <option value="CCE 223">CCE 223 · Database System</option>
+          <option value="CIT 222">CIT 222 · Information System Analysis and Design Sessional</option>
+          <option value="CCE 221">CCE 221 · Digital Logic Design</option>
+        </select>
+      </div>
+
+      <div class="workspace-tabs">
+        <button class="workspace-tab active" data-tab="overview">Overview</button>
+        <button class="workspace-tab" data-tab="resources">Resources</button>
+        <button class="workspace-tab" data-tab="notices">Notices</button>
+        <button class="workspace-tab" data-tab="assignments">Assignments</button>
+        <button class="workspace-tab" data-tab="discussion">Discussion</button>
+      </div>
+
+      <!-- Tab 1: Overview -->
+      <div class="tab-pane active" id="pane-overview" style="padding: 16px 0;">
+        <div class="course-overview">
+          <div>
+            <span class="eyebrow" id="course-overview-badge">CIT 221 · Section A</span>
+            <h2 id="course-overview-title">Information System Analysis and Design</h2>
+            <p id="course-overview-meta">Arpita Howlader · 31 students · Scheduled: Tue &amp; Wed</p>
+          </div>
+          <button class="button" onclick="switchTab('resources')">Explore course materials</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Resources -->
+      <div class="tab-pane" id="pane-resources" style="display:none; padding: 16px 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="font-size:16px;">Course Materials (Read-only for Students - BR-12)</h3>
+          <span class="status-badge info">Download permitted</span>
+        </div>
+        <ul class="activity-list" id="course-resources-list"></ul>
+      </div>
+
+      <!-- Tab 3: Notices -->
+      <div class="tab-pane" id="pane-notices" style="display:none; padding: 16px 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="font-size:16px;">Course Announcements</h3>
+          <span class="status-badge info">Faculty &amp; Section updates</span>
+        </div>
+        <ul class="activity-list" id="course-notices-list"></ul>
+      </div>
+
+      <!-- Tab 4: Assignments -->
+      <div class="tab-pane" id="pane-assignments" style="display:none; padding: 16px 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h3 style="font-size:16px;">Course Assignments &amp; Deadlines (BR-11)</h3>
+          <a class="button secondary-button" href="assignments.html">Open assignment portal</a>
+        </div>
+        <ul class="activity-list" id="course-assignments-list"></ul>
+      </div>
+
+      <!-- Tab 5: Discussion -->
+      <div class="tab-pane" id="pane-discussion" style="display:none; padding: 16px 0;">
+        <div style="margin-bottom:16px;">
+          <h3 style="font-size:16px; margin-bottom:4px;">Academic Discussion Forum</h3>
+          <p style="font-size:13px; color:var(--color-text-secondary);">Ask questions or discuss coursework with peers and faculty.</p>
+        </div>
+        <div style="background:var(--color-surface-hover, #f8fafc); border:1px solid var(--color-border); border-radius:8px; padding:16px; margin-bottom:16px;">
+          <strong style="display:block; margin-bottom:8px;">Start a New Discussion Thread</strong>
+          <div style="display:grid; gap:8px;">
+            <input type="text" id="discussion-title-input" placeholder="Thread topic or question title..." style="padding:8px 12px; border:1px solid var(--color-border); border-radius:6px; font-size:13px;">
+            <textarea id="discussion-content-input" rows="3" placeholder="Type detailed inquiry for course faculty or classmates..." style="padding:8px 12px; border:1px solid var(--color-border); border-radius:6px; font-size:13px;"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span id="student-disc-msg" style="font-size:12px; font-weight:600;"></span>
+              <button class="button" type="button" id="post-discussion-btn">Post Thread</button>
+            </div>
+          </div>
+        </div>
+        <ul class="activity-list" id="discussion-threads"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/student-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    let myOfferings = [];
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.workspace-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-pane').forEach(p => {
+        p.style.display = p.id === `pane-${tabName}` ? 'block' : 'none';
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole(["Student", "ClassRepresentative"]);
+        if (!authorized) return;
+      }
+
+      // Tab switcher binding
+      document.querySelectorAll('.workspace-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+      });
+
+      const courseSelect = document.getElementById('course-select');
+
+      async function loadDiscussions(offeringId) {
+        const discList = document.getElementById('discussion-threads');
+        if (!discList || !offeringId) return;
+
+        discList.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:16px;">Loading discussions...</li>';
+
+        try {
+          const threads = await window.StudentApi.getDiscussions(offeringId);
+          if (!Array.isArray(threads) || !threads.length) {
+            discList.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:16px;">No discussions posted for this course offering yet. Be the first to start a conversation!</li>';
+            return;
+          }
+
+          discList.innerHTML = threads.map(t => {
+            const replies = t.replies || [];
+            const repliesHtml = replies.map(r => `
+              <div style="background:#ffffff; border-left:3px solid var(--color-primary, #2563eb); border-radius:4px; padding:10px 12px; margin-top:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                  <strong style="font-size:12px; color:var(--color-text);">${escapeHtml(r.authorName)} <span style="font-size:11px; font-weight:normal; color:var(--color-text-muted);">(${escapeHtml(r.authorRole)})</span></strong>
+                  <span style="font-size:11px; color:var(--color-text-muted);">${new Date(r.createdAt).toLocaleString()}</span>
+                </div>
+                <p style="margin:0; font-size:13px; color:var(--color-text-secondary); white-space:pre-wrap;">${escapeHtml(r.content)}</p>
+                ${r.isHidden ? '<span class="status-badge warning" style="font-size:10px; margin-top:4px; display:inline-block;">Hidden by moderator</span>' : ''}
+              </div>
+            `).join('');
+
+            return `
+              <li class="activity-item" style="flex-direction:column; align-items:stretch; gap:8px;">
+                <div style="display:flex; align-items:flex-start; gap:12px;">
+                  <span class="activity-icon">💬</span>
+                  <div style="flex:1;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                      <strong style="font-size:14px;">${escapeHtml(t.title || 'Discussion Thread')}</strong>
+                      <span style="font-size:11px; color:var(--color-text-muted);">${new Date(t.createdAt).toLocaleString()}</span>
+                    </div>
+                    <p style="margin:4px 0 6px; font-size:13px; color:var(--color-text-secondary); white-space:pre-wrap;">${escapeHtml(t.content)}</p>
+                    <small style="color:var(--color-text-muted);">${escapeHtml(t.authorName)} (${escapeHtml(t.authorRole)}) &middot; ${replies.length} ${replies.length === 1 ? 'reply' : 'replies'}</small>
+                    ${t.isHidden ? '<span class="status-badge warning" style="font-size:10px; margin-left:6px;">Hidden by moderator</span>' : ''}
+                  </div>
+                </div>
+
+                ${replies.length ? `<div style="margin-left:36px;">${repliesHtml}</div>` : ''}
+
+                <div style="margin-left:36px; margin-top:6px; display:flex; gap:6px;">
+                  <input type="text" id="reply-input-${t.discussionId}" placeholder="Write a reply..." style="flex:1; padding:6px 10px; border:1px solid var(--color-border); border-radius:4px; font-size:12px;">
+                  <button class="button secondary-button" type="button" style="padding:6px 12px; font-size:12px;" onclick="submitStudentReply(${t.discussionId})">Reply</button>
+                </div>
+              </li>
+            `;
+          }).join('');
+        } catch (err) {
+          console.error("Error loading discussions:", err);
+          discList.innerHTML = `<li class="activity-item" style="color:var(--color-danger, #ef4444); padding:16px;">Failed to load discussions: ${escapeHtml(err.message)}</li>`;
+        }
+      }
+
+      window.submitStudentReply = async function(threadId) {
+        const inp = document.getElementById(`reply-input-${threadId}`);
+        if (!inp) return;
+        const content = inp.value.trim();
+        if (!content) return;
+
+        const offeringId = courseSelect.value;
+        if (!offeringId) return;
+
+        try {
+          inp.disabled = true;
+          await window.StudentApi.createDiscussionReply(offeringId, threadId, content);
+          inp.value = '';
+          await loadDiscussions(offeringId);
+        } catch (err) {
+          alert(`Failed to post reply: ${err.message}`);
+        } finally {
+          inp.disabled = false;
+        }
+      };
+
+      async function loadWorkspace(offeringId) {
+        if (!offeringId) return;
+        try {
+          const workspace = await window.StudentApi.getCourseWorkspace(offeringId);
+          if (!workspace) return;
+
+          document.getElementById('course-overview-badge').textContent = `${workspace.courseCode} · Section ${workspace.sectionName || 'A'}`;
+          document.getElementById('course-overview-title').textContent = workspace.courseTitle;
+          document.getElementById('course-overview-meta').textContent = `${workspace.primaryTeacherName || 'Faculty'} · ${workspace.credits} Credits · ${workspace.courseType || 'Theory'}`;
+
+          // 1. Resources
+          const resList = document.getElementById('course-resources-list');
+          if (resList) {
+            const resources = workspace.resources || [];
+            if (!resources.length) {
+              resList.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:16px;">No learning materials uploaded for this course yet.</li>';
+            } else {
+              resList.innerHTML = resources.map(r => {
+                const dlUrl = window.ApiClient ? window.ApiClient.resolveUrl(r.downloadUrl || `/Resource/Download?id=${r.resourceId}`) : (r.downloadUrl || `/Resource/Download?id=${r.resourceId}`);
+                const fileExists = r.fileExists !== false;
+                return `
+                <li class="activity-item">
+                  <span class="activity-icon">📄</span>
+                  <div style="flex:1;">
+                    <strong>${escapeHtml(r.title)}</strong>
+                    <small style="display:block; color:var(--color-text-muted);">${escapeHtml(r.fileType || 'PDF')} · ${escapeHtml(r.fileSize || '1.5 MB')} · Uploaded by ${escapeHtml(r.uploadedByName || 'Faculty')} on ${new Date(r.uploadedAt).toLocaleDateString()}</small>
+                  </div>
+                  ${fileExists ? `
+                    <a class="button secondary-button" style="padding:6px 12px; font-size:12px; text-decoration:none;" href="${escapeHtml(dlUrl)}" target="_blank" rel="noopener noreferrer">Download</a>
+                  ` : `
+                    <span style="font-size:11px; color:var(--color-text-muted); padding:6px 10px; border:1px solid #e2e8f0; border-radius:4px;">Unavailable</span>
+                  `}
+                </li>
+              `;
+              }).join('');
+            }
+          }
+
+          // 2. Notices
+          const noticeList = document.getElementById('course-notices-list');
+          if (noticeList) {
+            const notices = workspace.notices || [];
+            if (!notices.length) {
+              noticeList.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:16px;">No notices published for this course yet.</li>';
+            } else {
+              noticeList.innerHTML = notices.map(n => `
+                <li class="activity-item">
+                  <span class="activity-icon">📢</span>
+                  <div style="flex:1;">
+                    <strong>${escapeHtml(n.title)}</strong>
+                    <p style="margin:2px 0 4px; font-size:13px; color:var(--color-text-secondary);">${escapeHtml(n.body || '')}</p>
+                    <small style="color:var(--color-text-muted);">${escapeHtml(n.authorName || 'Faculty')} &middot; ${new Date(n.publishedAt).toLocaleDateString()}</small>
+                  </div>
+                </li>
+              `).join('');
+            }
+          }
+
+          // 3. Assignments
+          const asgList = document.getElementById('course-assignments-list');
+          if (asgList) {
+            const assignments = workspace.assignments || [];
+            if (!assignments.length) {
+              asgList.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:16px;">No assignments currently assigned for this course.</li>';
+            } else {
+              asgList.innerHTML = assignments.map(a => `
+                <li class="activity-item">
+                  <span class="activity-icon">📝</span>
+                  <div style="flex:1;">
+                    <strong>${escapeHtml(a.title)}</strong>
+                    <p style="margin:2px 0 4px; font-size:13px; color:var(--color-text-secondary);">${escapeHtml(a.description || '')}</p>
+                    <small style="color:var(--color-text-muted);">Due: ${new Date(a.deadline || a.dueDate).toLocaleString()} &middot; Max marks: ${a.maxMarks ?? a.totalMarks ?? 20}</small>
+                  </div>
+                  <a class="button" href="assignments.html?assignmentId=${a.assignmentId}" style="padding:6px 12px; font-size:12px;">Submit</a>
+                </li>
+              `).join('');
+            }
+          }
+
+          // 4. Discussions
+          await loadDiscussions(offeringId);
+        } catch (err) {
+          console.error("Error loading course workspace:", err);
+        }
+      }
+
+      // Load enrolled courses
+      try {
+        const courses = await window.StudentApi.getMyCourses();
+        if (Array.isArray(courses) && courses.length > 0) {
+          myOfferings = courses;
+          if (courseSelect) {
+            courseSelect.innerHTML = courses.map(c => `
+              <option value="${c.offeringId}">${escapeHtml(c.courseCode)} · ${escapeHtml(c.courseTitle)}</option>
+            `).join('');
+
+            courseSelect.addEventListener('change', (e) => loadWorkspace(e.target.value));
+            await loadWorkspace(courses[0].offeringId);
+          }
+        } else if (courseSelect) {
+          courseSelect.innerHTML = '<option value="">No enrolled courses found</option>';
+        }
+      } catch (err) {
+        console.error("Error loading courses:", err);
+      }
+
+      // Discussion interaction: Post new top-level thread
+      const postBtn = document.getElementById('post-discussion-btn');
+      const titleInput = document.getElementById('discussion-title-input');
+      const contentInput = document.getElementById('discussion-content-input');
+      const msgEl = document.getElementById('student-disc-msg');
+
+      if (postBtn && titleInput && contentInput) {
+        postBtn.addEventListener('click', async () => {
+          const title = titleInput.value.trim();
+          const content = contentInput.value.trim();
+          if (!title || !content) {
+            if (msgEl) {
+              msgEl.textContent = 'Please provide both title and content.';
+              msgEl.style.color = 'var(--color-danger, #ef4444)';
+            }
+            return;
+          }
+
+          const offeringId = courseSelect.value;
+          if (!offeringId) return;
+
+          postBtn.disabled = true;
+          postBtn.textContent = 'Posting...';
+          if (msgEl) msgEl.textContent = '';
+
+          try {
+            await window.StudentApi.createDiscussionThread(offeringId, title, content);
+            titleInput.value = '';
+            contentInput.value = '';
+            if (msgEl) {
+              msgEl.textContent = '✓ Thread posted successfully!';
+              msgEl.style.color = 'var(--color-success, #16a34a)';
+              setTimeout(() => { msgEl.textContent = ''; }, 3000);
+            }
+            await loadDiscussions(offeringId);
+          } catch (err) {
+            if (msgEl) {
+              msgEl.textContent = `Error: ${err.message}`;
+              msgEl.style.color = 'var(--color-danger, #ef4444)';
+            }
+          } finally {
+            postBtn.disabled = false;
+            postBtn.textContent = 'Post Thread';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

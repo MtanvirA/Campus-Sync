@@ -1,9 +1,12 @@
-name: Deploy Campus Sync
+# Static Frontend Showcase Deployment (GitHub Pages)
+# NOTE: GitHub Pages hosts static HTML/CSS/JavaScript files ONLY.
+# It does NOT run the ASP.NET Core backend, Identity authentication, or SQL Server.
+# For full-stack deployment instructions, see docs/operations/DEPLOYMENT_GUIDE.md.
+
+name: Deploy Static Frontend Showcase (GitHub Pages)
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 permissions:
   contents: read

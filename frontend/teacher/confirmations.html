@@ -1,1 +1,153 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Confirmations | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><header class="topbar"><div class="topbar-inner"><button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button><a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a><div class="topbar-actions"><button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button><div class="profile-menu"><span class="profile-avatar" data-user-avatar>AR</span><span class="profile-info"><strong class="profile-name" data-user-name>Dr. Ayesha Rahman</strong><span class="profile-role" data-user-role>Assistant Professor</span></span></div></div></div></header><div class="app-layout"><aside class="sidebar"><div class="sidebar-section"><p class="sidebar-label">My workspace</p><nav class="sidebar-nav"><a class="sidebar-link" href="dashboard.html"><i>◼</i><span>Overview</span></a><a class="sidebar-link active" href="confirmations.html"><i>✓</i><span>Confirmations</span></a><a class="sidebar-link" href="reservations.html"><i>◇</i><span>Reserve a slot</span></a><a class="sidebar-link" href="courses.html"><i>▦</i><span>My courses</span></a></nav></div></aside><main class="main-content"><div class="content-container"><div class="page-header dashboard-intro"><div><p class="eyebrow">Teacher workspace</p><h1>Class confirmations</h1><p>Only classes assigned to the signed-in teacher appear here.</p><p class="text-muted" data-assignment-label>Loading teacher assignment...</p></div><a class="button secondary-button" href="dashboard.html">Back to overview</a></div><div class="deadline-banner"><span><span class="status-dot" style="background: var(--color-warning)"></span><span><strong>Confirmation deadline:</strong> confirm or decline tomorrow's assigned classes before 9:00 PM.</span></span><strong>04:18:22 left</strong></div><section class="dashboard-card"><div class="card-header"><div><h2>Assigned classes requiring confirmation</h2><p>Unconfirmed classes are released after the deadline.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Class slot</th><th>Course</th><th>Room</th><th>Current status</th><th>Decision</th></tr></thead><tbody data-confirmation-body></tbody></table></div></section></div></main></div><script src="../js/mock-data.js"></script><script src="../js/teacher-workflow.js"></script><script src="../js/dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Confirmations | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button>
+      <a class="brand" href="dashboard.html">
+        <span class="brand-mark">CS</span>
+        <span class="brand-name">Campus <span>Sync</span></span>
+      </a>
+      <div class="topbar-actions">
+        <button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button>
+        <div class="profile-menu">
+          <span class="profile-avatar" data-user-avatar>MB</span>
+          <span class="profile-info">
+            <strong class="profile-name" data-user-name>Golam Md. Muradul Bashir</strong>
+            <span class="profile-role" data-user-role>Professor</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <p class="sidebar-label">My workspace</p>
+        <nav class="sidebar-nav">
+          <a class="sidebar-link" href="dashboard.html"><i>◼</i><span>Overview</span></a>
+          <a class="sidebar-link active" href="confirmations.html"><i>✓</i><span>Confirmations</span></a>
+          <a class="sidebar-link" href="reservations.html"><i>◇</i><span>Reserve a slot</span></a>
+          <a class="sidebar-link" href="schedule.html"><i>≡</i><span>My schedule</span></a>
+          <a class="sidebar-link" href="courses.html"><i>▦</i><span>My courses</span></a>
+          <a class="sidebar-link" href="notifications.html"><i>!</i><span>Notifications</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="content-container">
+        <div class="page-header dashboard-intro">
+          <div>
+            <p class="eyebrow">Dynamic Schedule Confirmation (BR-01)</p>
+            <h1>Class confirmations</h1>
+            <p>Review and confirm your assigned classes for tomorrow before the 9:00 PM cutoff.</p>
+            <p class="text-muted" data-assignment-label>Loading faculty assignment...</p>
+          </div>
+          <div class="quick-actions">
+            <a class="button secondary-button" href="reservations.html">View released slots</a>
+            <a class="button secondary-button" href="dashboard.html">Back to overview</a>
+          </div>
+        </div>
+
+        <!-- Date & Deadline Countdown Banner -->
+        <div class="deadline-banner" data-deadline-container data-testid="teacher-deadline-banner">
+          <div>
+            <span class="status-dot" data-deadline-dot style="background: var(--color-warning)"></span>
+            <span>
+              <strong>Confirmation deadline:</strong> 
+              Today is <strong data-context-today>Today</strong>. Confirm or decline classes for tomorrow (<strong data-context-tomorrow>Tomorrow</strong>) before <strong>9:00 PM</strong>.
+            </span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="status-badge warning" data-cutoff-badge style="display:none;">Cutoff active</span>
+            <strong data-countdown-display data-testid="teacher-countdown">Calculating countdown...</strong>
+          </div>
+        </div>
+
+        <!-- Summary Metric Cards -->
+        <div class="summary-grid">
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-label">Tomorrow's classes</span>
+              <span class="summary-icon">≡</span>
+            </div>
+            <div class="summary-value" data-count-total>0</div>
+            <div class="summary-meta" data-meta-date>Upcoming schedule</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-label">Action required</span>
+              <span class="summary-icon">!</span>
+            </div>
+            <div class="summary-value" data-count-pending>0</div>
+            <div class="summary-meta warning">Pending decision</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-label">Confirmed classes</span>
+              <span class="summary-icon">✓</span>
+            </div>
+            <div class="summary-value" data-count-confirmed>0</div>
+            <div class="summary-meta positive">Scheduled to take place</div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-card-top">
+              <span class="summary-label">Declined / Released</span>
+              <span class="summary-icon">◇</span>
+            </div>
+            <div class="summary-value" data-count-declined>0</div>
+            <div class="summary-meta">Available to faculty</div>
+          </article>
+        </div>
+
+        <!-- Scheduled Classes Table -->
+        <section class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <h2>Assigned classes requiring confirmation</h2>
+              <p>Confirmed classes remain scheduled. Declined or unconfirmed classes after 9:00 PM are automatically released (BR-02).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Course Code &amp; Title</th>
+                  <th scope="col">Date &amp; Day</th>
+                  <th scope="col">Time</th>
+                  <th scope="col">Room / Lab</th>
+                  <th scope="col">Current status</th>
+                  <th scope="col" style="text-align: right">Decision</th>
+                </tr>
+              </thead>
+              <tbody data-confirmation-body>
+                <!-- Rendered dynamically via teacher-workflow.js -->
+              </tbody>
+            </table>
+          </div>
+          <p class="text-muted" style="margin: 12px 0 0; font-size: 12px;">After 9:00 PM Bangladesh Standard Time (UTC+6), any still-pending class is automatically marked <strong>AutoReleased</strong> and enters the open FCFS room reservation inventory.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/teacher-api.js"></script>
+  <script src="../js/teacher-workflow.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>
+

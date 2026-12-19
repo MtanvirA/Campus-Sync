@@ -1,4 +1,189 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin dashboard | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head>
-<body><header class="topbar"><div class="topbar-inner"><button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button><a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a><div class="topbar-actions"><input class="search-box" type="search" placeholder="Search records" aria-label="Search records"><button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button><div class="profile-menu"><span class="profile-avatar" data-user-avatar>SK</span><span class="profile-info"><strong class="profile-name" data-user-name>Samira Karim</strong><span class="profile-role" data-user-role>Department Administrator</span></span><span class="profile-arrow">&#9662;</span></div></div></div></header><div class="app-layout"><aside class="sidebar"><div class="sidebar-section"><p class="sidebar-label">Workspace</p><nav class="sidebar-nav"><a class="sidebar-link active" href="dashboard.html"><i>◼</i><span>Overview</span></a><a class="sidebar-link" href="users.html"><i>◌</i><span>Users</span></a><a class="sidebar-link" href="courses.html"><i>▦</i><span>Courses</span></a><a class="sidebar-link" href="rooms.html"><i>□</i><span>Rooms &amp; labs</span></a><a class="sidebar-link" href="schedules.html"><i>≡</i><span>Schedules</span></a><a class="sidebar-link" href="reservations.html"><i>◇</i><span>Reservations</span></a></nav></div><div class="sidebar-section sidebar-footer"><nav class="sidebar-nav"><a class="sidebar-link" href="notices.html"><i>!</i><span>Notices</span></a><a class="sidebar-link" href="audit-log.html"><i>◷</i><span>Audit log</span></a></nav></div></aside><main class="main-content"><div class="content-container"><div class="page-header dashboard-intro"><div><p class="eyebrow">Department operations</p><h1>Good morning, Samira</h1><p>Here is what needs your attention across CSE today.</p></div><div class="quick-actions"><a class="button secondary-button" href="schedules.html">View schedule</a><a class="button" href="users.html">Manage users</a></div></div><div class="summary-grid"><article class="summary-card"><div class="summary-card-top"><span class="summary-label">Total users</span><span class="summary-icon">◌</span></div><div class="summary-value">184</div><div class="summary-meta positive">+12 this semester</div></article><article class="summary-card"><div class="summary-card-top"><span class="summary-label">Active courses</span><span class="summary-icon">▦</span></div><div class="summary-value">32</div><div class="summary-meta">Across 8 sections</div></article><article class="summary-card"><div class="summary-card-top"><span class="summary-label">Room utilization</span><span class="summary-icon">□</span></div><div class="summary-value">78%</div><div class="summary-meta positive">6 slots released today</div></article><article class="summary-card"><div class="summary-card-top"><span class="summary-label">Pending issues</span><span class="summary-icon">!</span></div><div class="summary-value">07</div><div class="summary-meta warning">Needs review</div></article></div><div class="dashboard-grid"><section class="dashboard-card"><div class="card-header"><div><h2>Today's schedule</h2><p>Tuesday, 30 September 2026</p></div><a class="row-action" href="schedules.html">View all &rarr;</a></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Time</th><th>Course</th><th>Room</th><th>Status</th></tr></thead><tbody><tr><td class="schedule-time">09:00</td><td><strong>Database Systems</strong><span class="course-code">CSE 310 &middot; Section A</span></td><td>Room 204</td><td><span class="status-badge success">Confirmed</span></td></tr><tr><td class="schedule-time">11:00</td><td><strong>System Analysis &amp; Design</strong><span class="course-code">CSE 322 &middot; Section A</span></td><td>Lab 2</td><td><span class="status-badge warning">Pending</span></td></tr><tr><td class="schedule-time">14:00</td><td><strong>Computer Networks</strong><span class="course-code">CSE 306 &middot; Section B</span></td><td>Room 302</td><td><span class="status-badge info">Released</span></td></tr></tbody></table></div></section><section class="dashboard-card"><div class="card-header"><div><h2>Recent activity</h2><p>Latest changes in the department</p></div></div><ul class="activity-list"><li class="activity-item"><span class="activity-icon">+</span><div><strong>New course section created</strong><small>Database Systems &middot; 18 min ago</small></div></li><li class="activity-item"><span class="activity-icon">↗</span><div><strong>Room 105 was released</strong><small>Software Engineering &middot; 42 min ago</small></div></li><li class="activity-item"><span class="activity-icon">!</span><div><strong>Teacher confirmation pending</strong><small>System Analysis &amp; Design &middot; 1 hr ago</small></div></li><li class="activity-item"><span class="activity-icon">✓</span><div><strong>Reservation approved</strong><small>Lab 1 &middot; Yesterday</small></div></li></ul></section></div></div></main></div><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script></body></html>
+<body><header class="topbar"><div class="topbar-inner"><button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button><a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a><div class="topbar-actions"><button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button><div class="profile-menu"><span class="profile-avatar" data-user-avatar>AD</span><span class="profile-info"><strong class="profile-name" data-user-name>Administrator</strong><span class="profile-role" data-user-role>Department Administrator</span></span></div></div></div></header><div class="app-layout"><aside class="sidebar"><div class="sidebar-section"><p class="sidebar-label">Workspace</p><nav class="sidebar-nav"><a class="sidebar-link active" href="dashboard.html"><i>◼</i><span>Overview</span></a><a class="sidebar-link" href="users.html"><i>◌</i><span>Users</span></a><a class="sidebar-link" href="courses.html"><i>▦</i><span>Courses</span></a><a class="sidebar-link" href="rooms.html"><i>□</i><span>Rooms &amp; labs</span></a><a class="sidebar-link" href="schedules.html"><i>≡</i><span>Schedules</span></a><a class="sidebar-link" href="reservations.html"><i>◇</i><span>Reservations</span></a></nav></div><div class="sidebar-section sidebar-footer"><nav class="sidebar-nav"><a class="sidebar-link" href="notices.html"><i>!</i><span>Notices</span></a><a class="sidebar-link" href="audit-log.html"><i>◷</i><span>Audit log</span></a></nav></div></aside><main class="main-content"><div class="content-container"><div class="page-header dashboard-intro"><div><p class="eyebrow">Department operations</p><h1 id="admin-welcome-heading">Department overview</h1><p>Here is what needs your attention across CSE today.</p></div><div class="quick-actions"><a class="button secondary-button" href="schedules.html">View schedule</a><a class="button" href="users.html">Manage users</a></div></div><div class="summary-grid">
+  <article class="summary-card">
+    <div class="summary-card-top"><span class="summary-label">Total users</span><span class="summary-icon">◌</span></div>
+    <div class="summary-value" id="kpi-total-users">&mdash;</div>
+    <div class="summary-meta positive" id="kpi-faculty-meta">Loading directory...</div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-card-top"><span class="summary-label">Active courses</span><span class="summary-icon">▦</span></div>
+    <div class="summary-value" id="kpi-active-courses">&mdash;</div>
+    <div class="summary-meta" id="kpi-courses-meta">Loading semester...</div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-card-top"><span class="summary-label">Today's classes</span><span class="summary-icon">📅</span></div>
+    <div class="summary-value" id="kpi-today-classes">0</div>
+    <div class="summary-meta positive" id="kpi-confirmed-meta">0 Confirmed</div>
+  </article>
+  <article class="summary-card">
+    <div class="summary-card-top"><span class="summary-label">Released / Reservations</span><span class="summary-icon">◇</span></div>
+    <div class="summary-value" id="kpi-released-slots">0</div>
+    <div class="summary-meta warning" id="kpi-reservations-meta">0 Active reservations</div>
+  </article>
+</div>
+<div class="dashboard-grid">
+  <section class="dashboard-card">
+    <div class="card-header">
+      <div><h2>Today's schedule &amp; confirmations</h2><p id="admin-today-date">Dynamic PSTU Routine Status</p></div>
+      <a class="row-action" href="schedules.html">View all &rarr;</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Time</th><th>Course</th><th>Room</th><th>Teacher</th><th>Status</th></tr></thead>
+        <tbody id="admin-today-schedule-body">
+          <!-- Populated from CampusSyncEngine -->
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="dashboard-card">
+    <div class="card-header">
+      <div><h2>Recent audit activity</h2><p>Latest changes across the platform (BR-15)</p></div>
+      <a class="row-action" href="audit-log.html">View all &rarr;</a>
+    </div>
+    <ul class="activity-list" id="admin-recent-activity">
+      <!-- Populated from CampusSyncEngine -->
+    </ul>
+  </section>
+</div>
+</div>
+</main>
+</div>
+<script src="../js/config.js"></script>
+<script src="../js/api-client.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/admin-api.js"></script>
+<script src="../js/dashboard.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    // 1. Guard page with Administrator authorization
+    if (window.Auth) {
+      const authorized = await window.Auth.requireRole("Administrator");
+      if (!authorized) return;
+    }
+
+    async function loadAdminDashboard() {
+      const elUsers = document.getElementById("kpi-total-users");
+      const elFacultyMeta = document.getElementById("kpi-faculty-meta");
+      const elCourses = document.getElementById("kpi-active-courses");
+      const elCoursesMeta = document.getElementById("kpi-courses-meta");
+      const elTodayClasses = document.getElementById("kpi-today-classes");
+      const elConfirmedMeta = document.getElementById("kpi-confirmed-meta");
+      const elReleased = document.getElementById("kpi-released-slots");
+      const elResMeta = document.getElementById("kpi-reservations-meta");
+      const elDate = document.getElementById("admin-today-date");
+      const tbody = document.getElementById("admin-today-schedule-body");
+      const activityList = document.getElementById("admin-recent-activity");
+
+      // Set initial loading state
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading today\'s schedule...</td></tr>';
+      }
+      if (activityList) {
+        activityList.innerHTML = '<li class="activity-item" style="color:var(--color-text-secondary); padding:12px 0;">Loading recent activity...</li>';
+      }
+
+      try {
+        if (!window.AdminApi) throw new Error("AdminApi not loaded.");
+        const [metrics, authUser] = await Promise.all([
+          window.AdminApi.getDashboard(),
+          window.Auth ? window.Auth.getCurrentUser().catch(() => null) : Promise.resolve(null)
+        ]);
+
+        const welcomeEl = document.getElementById("admin-welcome-heading");
+        if (welcomeEl && authUser?.fullName) {
+          welcomeEl.textContent = `Good morning, ${authUser.fullName.split(" ")[0]}`;
+        }
+
+        if (elUsers) elUsers.textContent = metrics.totalUsers ?? 0;
+        if (elFacultyMeta) elFacultyMeta.textContent = `${metrics.totalTeachers ?? metrics.activeTeachers ?? 0} Faculty · ${metrics.totalStudents ?? metrics.activeStudents ?? 0} Students`;
+        if (elCourses) elCourses.textContent = metrics.activeCourses ?? metrics.totalCourses ?? 0;
+        if (elCoursesMeta) elCoursesMeta.textContent = `Across ${metrics.totalSections ?? 0} sections · ${metrics.activeSemesterTitle || 'No active semester'}`;
+        if (elTodayClasses) elTodayClasses.textContent = metrics.todayScheduledClassesCount ?? 0;
+        if (elConfirmedMeta) elConfirmedMeta.textContent = `${metrics.confirmedClassesCount ?? 0} Confirmed · ${metrics.pendingConfirmationsCount ?? 0} Pending`;
+        if (elReleased) elReleased.textContent = metrics.releasedSlotsCount ?? 0;
+        if (elResMeta) elResMeta.textContent = `${metrics.activeReservationsCount ?? 0} Active reservations`;
+
+        const todayStr = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+        if (elDate) elDate.textContent = `${todayStr} · ${metrics.activeSemesterTitle || 'Active Semester'}`;
+
+        // Load today's schedule from real backend (SQL Server DayOfWeek: 1=Sunday..7=Saturday)
+        try {
+          const dayOfWeek = new Date().getDay() + 1;
+          const schedules = await window.AdminApi.getSchedules(null, null, null, dayOfWeek);
+          const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+          if (tbody) {
+            if (!schedules || !schedules.length) {
+              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--color-text-muted);">No classes scheduled for today.</td></tr>';
+            } else {
+              tbody.innerHTML = schedules.map(item => `
+                <tr>
+                  <td class="schedule-time">${esc(item.startTime)} - ${esc(item.endTime)}</td>
+                  <td><strong>${esc(item.courseTitle || item.courseCode)}</strong><span class="course-code">${esc(item.courseCode)} · Section ${esc(item.sectionName)}</span></td>
+                  <td>Room ${esc(item.roomNumber || '-')}</td>
+                  <td>${esc(item.teacherName || 'Faculty Member')}</td>
+                  <td><span class="status-badge ${item.status === 'Confirmed' ? 'success' : item.status === 'Released' ? 'danger' : item.status === 'Reserved' ? 'info' : 'warning'}">${esc(item.status || 'Scheduled')}</span></td>
+                </tr>
+              `).join('');
+            }
+          }
+        } catch (schedErr) {
+          console.warn("Failed to load schedules for dashboard:", schedErr);
+          if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:16px; color:var(--color-danger);">Unable to load schedule data from server.</td></tr>';
+          }
+        }
+
+        // Render Recent Activity from real AuditLog records
+        if (activityList) {
+          const logs = (metrics.recentAuditLogs && metrics.recentAuditLogs.length)
+            ? metrics.recentAuditLogs.slice(0, 5)
+            : [];
+
+          if (!logs.length) {
+            activityList.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:16px 0;">No audit events recorded yet.</li>';
+          } else {
+            activityList.innerHTML = logs.map(l => {
+              const category = l.category || 'System';
+              const icon = category === 'Schedule' ? '🗓️' : category === 'Reservation' ? '◇' : category === 'Notice' ? '📢' : '✓';
+              const timeStr = l.timestamp ? new Date(l.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (l.time || '');
+              return `
+                <li class="activity-item">
+                  <span class="activity-icon">${icon}</span>
+                  <div style="flex:1;">
+                    <strong>${l.action}</strong>
+                    <p style="margin:2px 0; font-size:12px; color:var(--color-text-secondary);">${l.details || l.target || ''}</p>
+                    <small style="color:var(--color-text-muted);">${l.actorName || l.actor || 'System'} (${l.actorRole || l.role || 'User'}) &middot; ${timeStr}</small>
+                  </div>
+                </li>
+              `;
+            }).join('');
+          }
+        }
+      } catch (err) {
+        console.error("Dashboard error:", err);
+        if (tbody) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align:center; padding:24px; color:var(--color-danger);">
+                <p style="margin:0 0 8px 0; font-weight:600;">Failed to load live dashboard data.</p>
+                <button class="button secondary-button" id="admin-retry-btn" style="font-size:11px; padding:4px 12px;">Retry</button>
+              </td>
+            </tr>
+          `;
+          document.getElementById("admin-retry-btn")?.addEventListener("click", loadAdminDashboard);
+        }
+        if (window.UiUtils) {
+          window.UiUtils.showToast("Could not retrieve dashboard data from backend.", true);
+        }
+      }
+    }
+
+    loadAdminDashboard();
+    window.addEventListener("campusSyncStateChange", loadAdminDashboard);
+  });
+</script>
+</body>
+</html>

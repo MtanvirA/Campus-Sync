@@ -1,0 +1,55 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Dashboard";
+}
+
+<div class="d-flex flex-wrap gap-2 pb-3 mb-4 border-bottom bg-white p-3 rounded-3 shadow-sm">
+    <a asp-controller="Admin" asp-action="Dashboard" class="btn btn-sm @(currentAction == "Dashboard" ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>◼</i> Overview
+    </a>
+    <a asp-controller="Admin" asp-action="Departments" class="btn btn-sm @(currentAction.Contains("Department") ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>🏢</i> Departments
+    </a>
+    <a asp-controller="Admin" asp-action="Semesters" class="btn btn-sm @(currentAction.Contains("Semester") ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>📅</i> Semesters
+    </a>
+    <a asp-controller="Admin" asp-action="Courses" class="btn btn-sm @(currentAction.Contains("Course") && !currentAction.Contains("Offering") ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>▦</i> Courses
+    </a>
+    <a asp-controller="Admin" asp-action="Sections" class="btn btn-sm @(currentAction.Contains("Section") ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>👥</i> Sections &amp; CRs
+    </a>
+    <a asp-controller="Admin" asp-action="Teachers" class="btn btn-sm @(currentAction.Contains("Teacher") && !currentAction.Contains("Offering") ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>👨‍🏫</i> Teachers
+    </a>
+    <a asp-controller="Admin" asp-action="Students" class="btn btn-sm @(currentAction.Contains("Student") ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>🎓</i> Students
+    </a>
+    <a asp-controller="Admin" asp-action="Rooms" class="btn btn-sm @(currentAction.Contains("Room") ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>🚪</i> Rooms &amp; Labs
+    </a>
+    <a asp-controller="Admin" asp-action="Offerings" class="btn btn-sm @(currentAction.Contains("Offering") ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>📋</i> Teacher Assignments
+    </a>
+    <a asp-controller="Admin" asp-action="Enrollments" class="btn btn-sm @(currentAction.Contains("Enrollment") ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>✍️</i> Enrollments
+    </a>
+    <a asp-controller="Admin" asp-action="AuditLogs" class="btn btn-sm @(currentAction == "AuditLogs" ? "btn-danger fw-bold" : "btn-outline-secondary")">
+        <i>◷</i> Audit Log
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <strong>✓ Success:</strong> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+        <strong>✗ Error:</strong> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}

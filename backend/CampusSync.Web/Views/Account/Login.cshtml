@@ -1,0 +1,61 @@
+@model CampusSync.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Institutional Sign In";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-primary text-white text-center py-4 rounded-top-3">
+                <div class="d-flex justify-content-center align-items-center mb-2">
+                    <span class="badge bg-white text-primary px-3 py-2 fs-6 fw-bold shadow-sm">CAMPUS SYNC</span>
+                </div>
+                <h4 class="mb-0 fw-bold">Academic Portal Sign In</h4>
+                <small class="text-white-50">Patuakhali Science and Technology University</small>
+            </div>
+            <div class="card-body p-4">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                        <div asp-validation-summary="All" class="mb-0 text-danger fw-semibold"></div>
+                    </div>
+                }
+
+                <form asp-controller="Account" asp-action="Login" asp-route-returnurl="@returnUrl" method="post" asp-antiforgery="true" id="loginForm">
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold text-secondary"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted"><i class="bi bi-envelope"></i>@@</span>
+                            <input asp-for="Email" class="form-control form-control-lg fs-6" id="emailInput" placeholder="username@pstu.ac.bd" autofocus />
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold text-secondary"></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-muted">🔑</span>
+                            <input asp-for="Password" class="form-control form-control-lg fs-6" id="passwordInput" placeholder="Enter secure password" />
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label text-muted small"></label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg fw-bold py-2 shadow-sm" id="btnSignIn">
+                            Sign In to Campus Sync
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center bg-white border-0 pb-4 text-muted small">
+                Protected by ASP.NET Core Identity & Role-Based Authorization
+            </div>
+        </div>
+    </div>
+</div>

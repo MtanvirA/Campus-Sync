@@ -1,1 +1,259 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Notifications | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head><body><header class="topbar"><div class="topbar-inner"><button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button><a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a><div class="topbar-actions"><button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button><div class="profile-menu"><span class="profile-avatar" data-user-avatar>NA</span><span class="profile-info"><strong class="profile-name" data-user-name>Nafis Ahmed</strong><span class="profile-role" data-user-role>CSE 10th Batch</span></span></div></div></div></header><div class="app-layout"><aside class="sidebar"><div class="sidebar-section"><p class="sidebar-label">My workspace</p><nav class="sidebar-nav"><a class="sidebar-link" href="dashboard.html"><i>◼</i><span>Overview</span></a><a class="sidebar-link" href="timetable.html"><i>≡</i><span>Timetable</span></a><a class="sidebar-link" href="courses.html"><i>▦</i><span>My courses</span></a><a class="sidebar-link" href="assignments.html"><i>□</i><span>Assignments</span></a><a class="sidebar-link active" href="notifications.html"><i>◉</i><span>Notifications</span></a></nav></div></aside><main class="main-content"><div class="content-container"><div class="page-header dashboard-intro"><div><p class="eyebrow">Student workspace</p><h1>Notifications</h1><p>Schedule changes and course updates that need your attention.</p></div><button class="button secondary-button" data-mark-read>Mark all as read</button></div><section class="dashboard-card"><ul class="activity-list" data-notification-list><li class="activity-item"><span class="activity-icon">!</span><div><strong>Confirmation deadline approaching</strong><small>Confirmations for tomorrow's classes close at 9:00 PM. &middot; 12 min ago</small></div><span class="status-badge warning">New</span></li><li class="activity-item"><span class="activity-icon">↗</span><div><strong>Room change announced</strong><small>System Analysis &amp; Design will meet in Lab 2 today. &middot; Yesterday</small></div><span class="status-badge warning">New</span></li><li class="activity-item"><span class="activity-icon">+</span><div><strong>New assignment posted</strong><small>Database Systems midterm outline is available. &middot; Yesterday</small></div></li></ul></section></div></main></div><script src="../js/mock-data.js"></script><script src="../js/dashboard.js"></script><script>document.querySelector('[data-mark-read]').addEventListener('click', function() { document.querySelectorAll('[data-notification-list] .status-badge').forEach(function(badge) { badge.remove(); }); this.textContent = 'All notifications read'; });</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button>
+      <a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a>
+      <div class="topbar-actions">
+        <button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button>
+        <div class="profile-menu">
+          <span class="profile-avatar" data-user-avatar>NA</span>
+          <span class="profile-info">
+            <strong class="profile-name" data-user-name>Student</strong>
+            <span class="profile-role" data-user-role>Enrolled Student</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <p class="sidebar-label">My workspace</p>
+        <nav class="sidebar-nav">
+          <a class="sidebar-link" href="dashboard.html"><i>◼</i><span>Overview</span></a>
+          <a class="sidebar-link" href="timetable.html"><i>≡</i><span>Timetable</span></a>
+          <a class="sidebar-link" href="courses.html"><i>▦</i><span>My courses</span></a>
+          <a class="sidebar-link" href="assignments.html"><i>□</i><span>Assignments</span></a>
+          <a class="sidebar-link" href="resources.html"><i>📁</i><span>Resources</span></a>
+          <a class="sidebar-link" href="notices.html"><i>!</i><span>Notices</span></a>
+          <a class="sidebar-link active" href="notifications.html"><i>◉</i><span>Notifications</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="content-container">
+        <div class="page-header dashboard-intro">
+          <div>
+            <p class="eyebrow">Student workspace</p>
+            <h1>Notifications</h1>
+            <p>Schedule changes, room releases, class updates, and notices affecting your timetable.</p>
+          </div>
+          <div class="quick-actions" style="display:flex; gap:8px; align-items:center;">
+            <select id="notif-category-filter" style="width:auto; padding:6px 12px; font-size:12px; border-radius:6px; border:1px solid var(--color-border);">
+              <option value="All">All Categories</option>
+              <option value="Schedule">Schedule &amp; Cancellations</option>
+              <option value="Notice">Section Notices</option>
+              <option value="Assignment">Assignments</option>
+            </select>
+            <button class="button secondary-button" id="btn-mark-all-read">Mark all as read</button>
+          </div>
+        </div>
+
+        <section class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <h2>Recent Notifications</h2>
+              <p>Periodically refreshed in-app academic alerts and timetable updates (BR-10)</p>
+            </div>
+            <span class="status-badge info" id="unread-counter-badge">0 unread</span>
+          </div>
+          <ul class="activity-list" id="student-notification-list">
+            <li class="activity-item" style="padding:24px; text-align:center; color:var(--color-text-muted);">
+              Loading notifications from server...
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/student-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole(["Student", "ClassRepresentative"]);
+        if (!authorized) return;
+      }
+      const list = document.getElementById('student-notification-list');
+      const markAllBtn = document.getElementById('btn-mark-all-read');
+      const categoryFilter = document.getElementById('notif-category-filter');
+      const unreadBadge = document.getElementById('unread-counter-badge');
+      let notifications = [];
+
+      async function loadProfileHeader() {
+        try {
+          const res = await window.StudentApi.getProfile();
+          const p = res && res.data ? res.data : res;
+          if (p) {
+            const nameEl = document.querySelector("[data-user-name]");
+            const roleEl = document.querySelector("[data-user-role]");
+            const avatarEl = document.querySelector("[data-user-avatar]");
+            if (nameEl && p.fullName) nameEl.textContent = p.fullName;
+            if (roleEl && p.sectionName) roleEl.textContent = `${p.batch || ''} · ${p.sectionName}`;
+            if (avatarEl && p.fullName) {
+              const initials = p.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+              avatarEl.textContent = initials;
+            }
+          }
+        } catch (e) {}
+      }
+
+      async function fetchAndRenderNotifications() {
+        if (!list) return;
+        list.innerHTML = '<li class="activity-item" style="padding:24px; text-align:center; color:var(--color-text-muted);">Loading notifications...</li>';
+
+        try {
+          const res = await window.StudentApi.getNotifications(100);
+          notifications = Array.isArray(res) ? res : (res && res.data ? res.data : []);
+          renderList();
+        } catch (err) {
+          list.innerHTML = `<li class="activity-item" style="padding:24px; text-align:center; color:var(--color-danger, #ef4444);"><p style="margin-bottom:8px;">Failed to load notifications: ${escapeHtml(err.message || 'Server error')}</p><button type="button" class="button secondary-button" id="retry-student-notifs">Retry</button></li>`;
+          document.getElementById('retry-student-notifs')?.addEventListener('click', fetchAndRenderNotifications);
+        }
+      }
+
+      function renderList() {
+        const selectedCategory = categoryFilter ? categoryFilter.value : "All";
+        const filtered = selectedCategory === "All"
+          ? notifications
+          : notifications.filter(n => (n.category || "").toLowerCase() === selectedCategory.toLowerCase());
+
+        const unreadCount = notifications.filter(n => !n.isRead && !n.read).length;
+        if (unreadBadge) unreadBadge.textContent = `${unreadCount} unread`;
+        const topbarBadge = document.querySelector('[data-notification-count]');
+        if (topbarBadge) topbarBadge.textContent = unreadCount ? String(unreadCount) : '';
+
+        if (!filtered.length) {
+          list.innerHTML = `
+            <li class="activity-item" style="padding:24px; text-align:center; color:var(--color-text-muted);">
+              No notifications found for category: ${escapeHtml(selectedCategory)}.
+            </li>
+          `;
+          return;
+        }
+
+        list.innerHTML = filtered.map(n => {
+          const id = n.notificationId || n.id;
+          const isUnread = !n.isRead && !n.read;
+          const title = n.title || 'Notification';
+          const message = n.message || n.text || '';
+          const category = n.category || 'General';
+          const type = n.type || 'info';
+          const createdAt = n.createdAtDhaka || (n.createdAt ? new Date(n.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) + " BST" : (n.time || 'Recent'));
+          const targetUrl = (n.targetUrl && String(n.targetUrl).startsWith('/')) ? n.targetUrl : null;
+
+          let icon = '📢';
+          let categoryBadge = 'info';
+          if (category === 'Schedule' || type === 'schedule') {
+            icon = '🗓️';
+            categoryBadge = 'info';
+          } else if (type === 'cancellation' || type === 'warning' || type === 'danger') {
+            icon = '⚠️';
+            categoryBadge = 'warning';
+          } else if (category === 'Assignment') {
+            icon = '📋';
+            categoryBadge = 'success';
+          }
+
+          return `
+            <li class="activity-item" style="padding:12px 14px; border-bottom:1px solid #edf0f4; border-radius:6px; ${isUnread ? 'background-color: #f8fafc; border-left: 3px solid var(--color-primary);' : ''}">
+              <span class="activity-icon">${icon}</span>
+              <div style="flex:1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <strong style="color:var(--color-text); font-size:13px;">${escapeHtml(title)}</strong>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <span class="status-badge ${categoryBadge}" style="font-size:9px;">${escapeHtml(category)}</span>
+                    ${isUnread ? '<span class="status-badge warning" style="font-size:9px;">New</span>' : '<span class="status-badge" style="opacity:0.6; font-size:9px;">Read</span>'}
+                  </div>
+                </div>
+                <p style="margin:4px 0 6px; font-size:12px; color:var(--color-text-secondary); line-height:1.4;">${escapeHtml(message)}</p>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <small style="color:var(--color-text-muted); font-size:10px;">${escapeHtml(createdAt)}</small>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    ${targetUrl ? `<a class="button secondary-button" style="padding:2px 8px; font-size:10px; text-decoration:none;" href="${escapeHtml(targetUrl)}">Open</a>` : ''}
+                    ${isUnread ? `<button class="button secondary-button" style="padding:2px 8px; font-size:10px;" data-read-single="${id}">Mark read</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            </li>
+          `;
+        }).join('');
+
+        // Bind single mark-read buttons
+        list.querySelectorAll('[data-read-single]').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const notifId = e.currentTarget.getAttribute('data-read-single');
+            try {
+              await window.StudentApi.markNotificationRead(notifId);
+              const found = notifications.find(n => String(n.notificationId || n.id) === String(notifId));
+              if (found) {
+                found.isRead = true;
+                found.read = true;
+              }
+              renderList();
+              window.CampusSyncNotifications?.refreshUnreadCount();
+            } catch (err) {
+              console.warn("Failed to mark notification read:", err);
+            }
+          });
+        });
+      }
+
+      if (categoryFilter) {
+        categoryFilter.addEventListener('change', renderList);
+      }
+
+      if (markAllBtn) {
+        markAllBtn.addEventListener('click', async function() {
+          try {
+            markAllBtn.disabled = true;
+            markAllBtn.textContent = 'Updating...';
+            await window.StudentApi.markAllNotificationsRead();
+            notifications.forEach(n => {
+              n.isRead = true;
+              n.read = true;
+            });
+            renderList();
+            window.CampusSyncNotifications?.refreshUnreadCount();
+            markAllBtn.textContent = 'All notifications read';
+          } catch (err) {
+            if (window.UiUtils?.showToast) window.UiUtils.showToast("Failed to mark all as read: " + (err.message || 'Server error'), true);
+            markAllBtn.disabled = false;
+            markAllBtn.textContent = 'Mark all as read';
+          }
+        });
+      }
+
+      function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      await loadProfileHeader();
+      await fetchAndRenderNotifications();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+@model CampusSync.Web.ViewModels.DepartmentCreateEditViewModel
+@{
+    ViewData["Title"] = "Create Department";
+}
+
+<div class="container py-4">
+    <div class="mb-4 pb-2 border-bottom">
+        <h2 class="fw-bold mb-0">Create Department</h2>
+        <p class="text-muted mb-0">Register a new academic department in the university</p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm p-4">
+                <form asp-action="CreateDepartment" method="post" asp-antiforgery="true">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fw-semibold"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label fw-semibold"></label>
+                        <input asp-for="Code" class="form-control" placeholder="e.g. CSE" autofocus />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Name" class="form-control" placeholder="e.g. Computer Science and Engineering" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Faculty" class="form-label fw-semibold"></label>
+                        <input asp-for="Faculty" class="form-control" placeholder="e.g. Faculty of Computer Science and Engineering" />
+                        <span asp-validation-for="Faculty" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Departments" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-danger fw-bold px-4">Create Department</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
