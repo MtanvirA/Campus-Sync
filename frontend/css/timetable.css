@@ -1,0 +1,474 @@
+/* ==============================================================================
+   Campus Sync — Shared Academic Timetable & Metric Strip (Stage 4)
+   Quiet Academic Precision: solid surfaces, 1px borders, 7-state vocabulary
+   (solid tint + border + inline SVG icon + text label).
+   Zero gradients, zero backdrop blur, zero left-edge bars, zero emojis.
+   ============================================================================== */
+
+/* --- Compact Flat Metric Strip (replaces repetitive 4-card KPI rows) --- */
+.cs-metric-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 18px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-card);
+  background: var(--cs-surface);
+  overflow: hidden;
+}
+
+.cs-metric-cell {
+  min-width: 0;
+  padding: 14px 16px;
+  border-right: 1px solid var(--cs-border-subtle);
+}
+
+.cs-metric-cell:last-child {
+  border-right: 0;
+}
+
+.cs-metric-label {
+  display: block;
+  color: var(--cs-ink-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cs-metric-value {
+  margin-top: 4px;
+  color: var(--cs-ink);
+  font-family: var(--cs-font-mono);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-metric-meta {
+  margin-top: 2px;
+  color: var(--cs-ink-muted);
+  font-size: var(--cs-text-xs);
+}
+
+/* --- Calm Completion State Banner --- */
+.cs-calm-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--cs-success-border);
+  border-radius: var(--cs-radius-control);
+  color: var(--cs-success);
+  background: var(--cs-success-soft);
+  font-size: var(--cs-text-sm);
+}
+
+.cs-calm-banner[hidden] {
+  display: none;
+}
+
+.cs-calm-banner svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* --- Timetable Controls & Legend --- */
+.tt-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.tt-view-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-control);
+  background: var(--cs-surface-subtle);
+}
+
+.tt-view-btn {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: var(--cs-radius-sm);
+  color: var(--cs-ink-secondary);
+  background: transparent;
+  font-size: var(--cs-text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--cs-duration-fast) var(--cs-ease), color var(--cs-duration-fast) var(--cs-ease);
+}
+
+.tt-view-btn:hover {
+  color: var(--cs-ink);
+}
+
+.tt-view-btn.is-active,
+.tt-view-btn[aria-pressed="true"] {
+  color: var(--cs-brand);
+  background: var(--cs-surface);
+  font-weight: 600;
+}
+
+.tt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border: 1px solid var(--cs-border-subtle);
+  border-radius: var(--cs-radius-control);
+  background: var(--cs-canvas);
+}
+
+.tt-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.tt-legend-item svg,
+.tt-state-badge svg,
+.tt-block-state svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* --- 7-State Accessible Vocabulary (Colour + Border + Icon + Text) --- */
+.tt-state-scheduled {
+  color: var(--cs-slot-scheduled-ink);
+  background: var(--cs-slot-scheduled-bg);
+  border-color: var(--cs-slot-scheduled-border);
+}
+
+.tt-state-pending {
+  color: var(--cs-slot-pending-ink);
+  background: var(--cs-slot-pending-bg);
+  border-color: var(--cs-slot-pending-border);
+}
+
+.tt-state-confirmed {
+  color: var(--cs-slot-confirmed-ink);
+  background: var(--cs-slot-confirmed-bg);
+  border-color: var(--cs-slot-confirmed-border);
+}
+
+.tt-state-declined {
+  color: var(--cs-slot-declined-ink);
+  background: var(--cs-slot-declined-bg);
+  border-color: var(--cs-slot-declined-border);
+}
+
+.tt-state-released {
+  color: var(--cs-slot-released-ink);
+  background: var(--cs-slot-released-bg);
+  border-color: var(--cs-slot-released-border);
+  border-style: dashed;
+}
+
+.tt-state-reserved {
+  color: var(--cs-slot-reserved-ink);
+  background: var(--cs-slot-reserved-bg);
+  border-color: var(--cs-slot-reserved-border);
+}
+
+.tt-state-makeup {
+  color: var(--cs-slot-makeup-ink);
+  background: var(--cs-slot-makeup-bg);
+  border-color: var(--cs-slot-makeup-border);
+}
+
+.tt-state-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--cs-radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.tt-state-badge.tt-state-released {
+  border-style: dashed;
+}
+
+/* --- Desktop Weekly Grid (>= 1024px) --- */
+.tt-desktop-grid-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-card);
+  background: var(--cs-surface);
+}
+
+.tt-desktop-grid {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.tt-desktop-grid th {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--cs-border);
+  border-right: 1px solid var(--cs-border-subtle);
+  color: var(--cs-ink-muted);
+  background: var(--cs-surface-subtle);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.tt-desktop-grid th:first-child {
+  width: 118px;
+}
+
+.tt-desktop-grid th:last-child,
+.tt-desktop-grid td:last-child {
+  border-right: 0;
+}
+
+.tt-desktop-grid td {
+  padding: 6px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--cs-border-subtle);
+  border-right: 1px solid var(--cs-border-subtle);
+  background: var(--cs-surface);
+}
+
+.tt-desktop-grid tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tt-period-cell {
+  padding: 10px !important;
+  color: var(--cs-ink-secondary);
+  background: var(--cs-canvas) !important;
+  font-family: var(--cs-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-period-empty {
+  color: var(--cs-ink-muted);
+  font-size: 11px;
+  text-align: center;
+  padding: 14px 4px;
+}
+
+.tt-block {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 6px;
+  padding: 8px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--cs-radius-sm);
+  font-size: var(--cs-text-xs);
+  line-height: 1.3;
+}
+
+.tt-block:last-child {
+  margin-bottom: 0;
+}
+
+.tt-block-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.tt-block-code {
+  font-family: var(--cs-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cs-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-block-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tt-block-title {
+  color: var(--cs-ink);
+  font-size: 12px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tt-block-meta {
+  color: var(--cs-ink-secondary);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Mobile Day-Agenda (< 1024px) --- */
+.tt-mobile-agenda {
+  display: none;
+}
+
+.tt-day-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 3px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-control);
+  background: var(--cs-surface-subtle);
+}
+
+.tt-day-tab {
+  min-height: 36px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: var(--cs-radius-sm);
+  color: var(--cs-ink-secondary);
+  background: transparent;
+  font-size: var(--cs-text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--cs-duration-fast) var(--cs-ease), color var(--cs-duration-fast) var(--cs-ease);
+}
+
+.tt-day-tab[aria-selected="true"],
+.tt-day-tab.is-active {
+  color: var(--cs-brand);
+  background: var(--cs-surface);
+  font-weight: 600;
+}
+
+.tt-agenda-list {
+  display: grid;
+  gap: 8px;
+}
+
+.tt-agenda-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--cs-radius-control);
+}
+
+.tt-agenda-time {
+  color: var(--cs-brand);
+  font-family: var(--cs-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-agenda-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tt-agenda-title {
+  color: var(--cs-ink);
+  font-size: var(--cs-text-sm);
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.tt-agenda-meta {
+  color: var(--cs-ink-secondary);
+  font-size: var(--cs-text-xs);
+}
+
+.tt-agenda-empty {
+  padding: 24px 16px;
+  border: 1px solid var(--cs-border-subtle);
+  border-radius: var(--cs-radius-control);
+  color: var(--cs-ink-muted);
+  background: var(--cs-canvas);
+  font-size: var(--cs-text-sm);
+  text-align: center;
+}
+
+/* View switching states */
+.tt-hidden {
+  display: none !important;
+}
+
+/* --- Responsive Breakpoints --- */
+@media (max-width: 1023px) {
+  .tt-desktop-grid-wrap[data-auto-responsive="true"] {
+    display: none;
+  }
+  .tt-mobile-agenda[data-auto-responsive="true"] {
+    display: block;
+  }
+  .tt-view-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .cs-metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cs-metric-cell:nth-child(2) {
+    border-right: 0;
+  }
+  .cs-metric-cell:nth-child(1),
+  .cs-metric-cell:nth-child(2) {
+    border-bottom: 1px solid var(--cs-border-subtle);
+  }
+}
+
+@media (max-width: 420px) {
+  .cs-metric-strip {
+    grid-template-columns: 1fr;
+  }
+  .cs-metric-cell {
+    border-right: 0;
+    border-bottom: 1px solid var(--cs-border-subtle);
+  }
+  .cs-metric-cell:last-child {
+    border-bottom: 0;
+  }
+  .tt-agenda-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

@@ -1,59 +1,187 @@
+/* ==============================================================================
+   Campus Sync — Design System Tokens (Quiet Academic Precision)
+   Stage 1: Solid-colour semantic tokens + compatibility aliases for legacy CSS.
+   ============================================================================== */
+
 :root {
-  --color-primary: #0f172a;
-  --color-primary-dark: #020617;
-  --color-primary-soft: #eef0f2;
-  --color-background: #f5f7fb;
-  --color-bg-secondary: #f1f5f9;
-  --color-surface: #ffffff;
-  --color-surface-hover: #f8fafc;
-  --color-text: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
-  --color-border: #e1e7ef;
-  --color-border-light: #edf2f7;
-  --color-success: #2d8a61;
-  --color-success-soft: #e8f5ee;
-  --color-warning: #a46b18;
-  --color-warning-soft: #fff4dd;
-  --color-danger: #b34b58;
-  --color-danger-soft: #fcebed;
-  --color-info: #39779a;
-  --color-info-soft: #e8f3f8;
-  --color-accent: #1d4ed8;
-  --color-focus: rgba(29, 78, 216, 0.35);
+  /* --- Core Neutral Surfaces (Warm Architectural Paper) --- */
+  --cs-canvas: #F7F6F2;
+  --cs-surface: #FFFFFF;
+  --cs-surface-subtle: #EFEDE7;
+  --cs-surface-strong: #E5E2D9;
 
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  
-  --radius-sm: 4px;
-  --radius-control: 7px;
-  --radius-card: 10px;
-  --radius-modal: 12px;
-  --radius-pill: 9999px;
-  
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 16px rgba(15, 23, 42, 0.04);
-  --shadow-card-hover: 0 8px 24px rgba(15, 23, 42, 0.08);
-  --shadow-modal: 0 20px 35px -5px rgba(15, 23, 42, 0.18), 0 10px 10px -5px rgba(15, 23, 42, 0.04);
-  --shadow-popover: 0 16px 40px rgba(15, 23, 42, 0.15);
+  /* --- Typography & Ink Hierarchy --- */
+  --cs-ink: #14191F;
+  --cs-ink-secondary: #3F4852;
+  --cs-ink-muted: #5C6570;
+  --cs-ink-on-brand: #FFFFFF;
+  --cs-ink-on-dark: #F7F6F2;
+  --cs-ink-on-dark-muted: #C8D6CF;
 
-  --font-body: "IBM Plex Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-brand: "IBM Plex Sans", "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", Consolas, monospace;
-  
-  --type-xs: 0.75rem;
-  --type-sm: 0.8125rem;
-  --type-body: 0.875rem;
-  --type-base: 1rem;
-  --type-md: 1.25rem;
-  --type-lg: 1.563rem;
-  --type-xl: 1.953rem;
-  
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  /* --- Structural Borders & Hairlines --- */
+  --cs-border: #D7D3C8;
+  --cs-border-subtle: #E8E5DC;
+  --cs-border-strong: #BCB7A9;
+
+  /* --- Brand & Accent Palette (Solid Colours Only) --- */
+  --cs-brand: #1E4D3B;
+  --cs-brand-hover: #163A2C;
+  --cs-brand-soft: #E6EFEA;
+  --cs-secondary: #2B5B6C;
+  --cs-secondary-hover: #214856;
+  --cs-secondary-soft: #E7F0F3;
+
+  /* --- Semantic Feedback States --- */
+  --cs-success: #1D6443;
+  --cs-success-soft: #E6F3EC;
+  --cs-success-border: #9EC9B3;
+  --cs-warning: #8A530D;
+  --cs-warning-soft: #FBF1DE;
+  --cs-warning-border: #D8BA80;
+  --cs-danger: #9E2F3B;
+  --cs-danger-hover: #822530;
+  --cs-danger-soft: #FAEAEF;
+  --cs-danger-border: #DFB0B6;
+  --cs-info: #2B5B6C;
+  --cs-info-soft: #E7F0F3;
+  --cs-info-border: #8BB0BD;
+
+  /* --- Interactive & Disabled States --- */
+  --cs-focus-ring: #2B5B6C;
+  --cs-disabled-bg: #EFEDE7;
+  --cs-disabled-text: #7A828C;
+  --cs-disabled-border: #D7D3C8;
+
+  /* --- 7-State Timetable Vocabulary (Colour + Border + Icon + Text) --- */
+  --cs-slot-scheduled-bg: #FFFFFF;
+  --cs-slot-scheduled-border: #D7D3C8;
+  --cs-slot-scheduled-ink: #3F4852;
+
+  --cs-slot-pending-bg: #FBF1DE;
+  --cs-slot-pending-border: #D8BA80;
+  --cs-slot-pending-ink: #8A530D;
+
+  --cs-slot-confirmed-bg: #E6F3EC;
+  --cs-slot-confirmed-border: #9EC9B3;
+  --cs-slot-confirmed-ink: #1D6443;
+
+  --cs-slot-declined-bg: #FAEAEF;
+  --cs-slot-declined-border: #DFB0B6;
+  --cs-slot-declined-ink: #9E2F3B;
+
+  --cs-slot-released-bg: #E7F0F3;
+  --cs-slot-released-border: #8BB0BD;
+  --cs-slot-released-ink: #2B5B6C;
+
+  --cs-slot-reserved-bg: #E6EFEA;
+  --cs-slot-reserved-border: #8DB0A0;
+  --cs-slot-reserved-ink: #1E4D3B;
+
+  --cs-slot-makeup-bg: #EFECE4;
+  --cs-slot-makeup-border: #B6AF9D;
+  --cs-slot-makeup-ink: #14191F;
+
+  /* --- Typography Scale (Self-Hosted IBM Plex Sans / Mono) --- */
+  --cs-font-sans: "IBM Plex Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --cs-font-mono: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+
+  --cs-text-xs: 0.75rem;      /* 12px */
+  --cs-text-sm: 0.8125rem;    /* 13px */
+  --cs-text-body: 0.875rem;   /* 14px */
+  --cs-text-base: 0.875rem;   /* 14px */
+  --cs-text-h3: 0.875rem;     /* 14px */
+  --cs-text-h2: 1rem;         /* 16px */
+  --cs-text-h1: 1.5rem;       /* 24px */
+  --cs-text-display: clamp(1.85rem, 3vw, 2.5rem);
+
+  --cs-leading-tight: 1.15;
+  --cs-leading-snug: 1.25;
+  --cs-leading-normal: 1.5;
+
+  /* --- Spacing Scale (4px base grid) --- */
+  --cs-space-1: 4px;
+  --cs-space-2: 8px;
+  --cs-space-3: 12px;
+  --cs-space-4: 16px;
+  --cs-space-5: 20px;
+  --cs-space-6: 24px;
+  --cs-space-8: 32px;
+
+  /* --- Crisp Flat Radii --- */
+  --cs-radius-sm: 4px;
+  --cs-radius-control: 6px;
+  --cs-radius-card: 6px;
+  --cs-radius-modal: 8px;
+
+  /* --- Minimal Flat Elevation --- */
+  --cs-shadow-none: none;
+  --cs-shadow-subtle: 0 1px 2px rgba(20, 25, 31, 0.05);
+  --cs-shadow-overlay: 0 8px 24px rgba(20, 25, 31, 0.14);
+
+  /* --- Restrained Motion --- */
+  --cs-ease: ease-out;
+  --cs-duration-fast: 120ms;
+  --cs-duration-normal: 160ms;
+
+  /* ==========================================================================
+     Compatibility Aliases for Existing layout.css / components.css / HTML / JS
+     (Stage 2–8 will migrate selectors to --cs-* directly.)
+     ========================================================================== */
+  --color-primary: var(--cs-brand);
+  --color-primary-dark: var(--cs-brand-hover);
+  --color-primary-soft: var(--cs-brand-soft);
+  --color-background: var(--cs-canvas);
+  --color-bg-secondary: var(--cs-surface-subtle);
+  --color-surface: var(--cs-surface);
+  --color-surface-hover: var(--cs-surface-subtle);
+  --color-text: var(--cs-ink);
+  --color-text-secondary: var(--cs-ink-secondary);
+  --color-text-muted: var(--cs-ink-muted);
+  --color-border: var(--cs-border);
+  --color-border-light: var(--cs-border-subtle);
+  --color-success: var(--cs-success);
+  --color-success-soft: var(--cs-success-soft);
+  --color-warning: var(--cs-warning);
+  --color-warning-soft: var(--cs-warning-soft);
+  --color-danger: var(--cs-danger);
+  --color-danger-soft: var(--cs-danger-soft);
+  --color-info: var(--cs-info);
+  --color-info-soft: var(--cs-info-soft);
+  --color-accent: var(--cs-secondary);
+  --color-focus: var(--cs-focus-ring);
+
+  --space-1: var(--cs-space-1);
+  --space-2: var(--cs-space-2);
+  --space-3: var(--cs-space-3);
+  --space-4: var(--cs-space-4);
+  --space-5: var(--cs-space-5);
+  --space-6: var(--cs-space-6);
+  --space-8: var(--cs-space-8);
+
+  --radius-sm: var(--cs-radius-sm);
+  --radius-control: var(--cs-radius-control);
+  --radius-card: var(--cs-radius-card);
+  --radius-modal: var(--cs-radius-modal);
+  --radius-pill: var(--cs-radius-sm);
+
+  --shadow-sm: var(--cs-shadow-none);
+  --shadow-card: var(--cs-shadow-none);
+  --shadow-card-hover: var(--cs-shadow-subtle);
+  --shadow-modal: var(--cs-shadow-overlay);
+  --shadow-popover: var(--cs-shadow-overlay);
+
+  --font-body: var(--cs-font-sans);
+  --font-brand: var(--cs-font-sans);
+  --font-mono: var(--cs-font-mono);
+
+  --type-xs: var(--cs-text-xs);
+  --type-sm: var(--cs-text-sm);
+  --type-body: var(--cs-text-body);
+  --type-base: var(--cs-text-base);
+  --type-md: var(--cs-text-h2);
+  --type-lg: 1.25rem;
+  --type-xl: var(--cs-text-h1);
+
+  --transition-fast: var(--cs-duration-fast) var(--cs-ease);
+  --transition-normal: var(--cs-duration-normal) var(--cs-ease);
 }
