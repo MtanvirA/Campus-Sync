@@ -39,7 +39,12 @@ This directory contains the organized technical, product, operational, and verif
 - [FUNCTIONAL_SPRINT_FINAL_REPORT.md](reports/FUNCTIONAL_SPRINT_FINAL_REPORT.md) — Consolidated functional sprint report and verification evidence.
 - [REPOSITORY_CLEANUP_REPORT.md](REPOSITORY_CLEANUP_REPORT.md) — Repository cleanup, reorganization, size analysis, and GitHub synchronization report.
 
-### 6. Archive (`archive/`)
+### 6. Product Design & UI/UX (`design/`)
+- [UI_UX_AUDIT.md](design/UI_UX_AUDIT.md) — Complete 34-page route inventory, live 5-viewport audit, and anti-pattern findings.
+- [DESIGN_DIRECTION.md](design/DESIGN_DIRECTION.md) — Approved visual direction, warm-paper + Deep Academic Forest palette, typography, and 7-state timetable system.
+- [REDESIGN_IMPLEMENTATION_PLAN.md](design/REDESIGN_IMPLEMENTATION_PLAN.md) — 9-stage redesign implementation roadmap preserving vanilla HTML/CSS/JS and 239/239 tests.
+
+### 7. Archive (`archive/`)
 - [RESTORATION_AUDIT.md](archive/RESTORATION_AUDIT.md) — Historical forensic restoration audit.
 - [VIVA_DEMO_FLOW.md](archive/VIVA_DEMO_FLOW.md) — Academic viva demonstration script.
 - [VIVA_DEMO_RUNBOOK.md](archive/VIVA_DEMO_RUNBOOK.md) — Academic viva runbook and defense guide.
