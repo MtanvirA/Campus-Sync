@@ -1,5 +1,7 @@
+using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using CampusSync.Web.Data;
 using CampusSync.Web.Models.Entities;
 using CampusSync.Web.ViewModels;
@@ -184,6 +186,17 @@ public class ReservationService : IReservationService
             await using var tx = await _dbContext.Database.BeginTransactionAsync(ct);
             try
             {
+                // Serialize competing attempts for the same (OriginalScheduleId, ClassDate) across
+                // all app instances under SQL Server READ_COMMITTED_SNAPSHOT until tx commits/rolls back.
+                var lockResource = $"CampusSync:ReserveSlot:{request.OriginalScheduleId}:{request.ClassDate:yyyy-MM-dd}";
+                var lockResult = await AcquireSlotReservationAppLockAsync(lockResource, tx, ct);
+                if (lockResult < 0)
+                {
+                    await tx.RollbackAsync(CancellationToken.None);
+                    _logger.LogWarning("Could not acquire reservation app lock for {LockResource} (sp_getapplock={LockResult}).",
+                        lockResource, lockResult);
+                    return (false, "Unable to process the reservation right now due to high concurrency. Please try again.", null);
+                }
                 // Fetch the original schedule with timeslot, room, and offering/semester
                 var originalSchedule = await _dbContext.ClassSchedules
                     .Include(cs => cs.TimeSlot)
@@ -247,6 +260,11 @@ public class ReservationService : IReservationService
                         existingActiveReservation.TargetOfferingId == request.TargetOfferingId)
                     {
                         return (true, null, MapToDto(existingActiveReservation));
+                    }
+
+                    if (existingActiveReservation.ReservingTeacherId == teacher.TeacherId)
+                    {
+                        return (false, "You have already reserved this released slot for a different course offering.", null);
                     }
 
                     return (false, "This released slot has already been reserved by another teacher (First-Come, First-Served).", null);
@@ -321,7 +339,7 @@ public class ReservationService : IReservationService
             }
             catch (DbUpdateException dbEx) when (IsUniqueConstraintViolation(dbEx))
             {
-                await tx.RollbackAsync(ct);
+                await tx.RollbackAsync(CancellationToken.None);
                 _dbContext.ChangeTracker.Clear();
                 _logger.LogWarning(dbEx, "Concurrency collision reserving slot {ScheduleId} on {Date}", request.OriginalScheduleId, request.ClassDate);
 
@@ -359,7 +377,7 @@ public class ReservationService : IReservationService
             }
             catch (Exception ex)
             {
-                await tx.RollbackAsync(ct);
+                await tx.RollbackAsync(CancellationToken.None);
                 _dbContext.ChangeTracker.Clear();
                 _logger.LogError(ex, "Transaction failed creating reservation for schedule {ScheduleId}", request.OriginalScheduleId);
                 return (false, "An unexpected error occurred while reserving the slot.", null);
@@ -583,6 +601,61 @@ public class ReservationService : IReservationService
             ReservedAt = sr.ReservedAt,
             CancelledAt = sr.CancelledAt
         };
+    }
+
+    private async Task<int> AcquireSlotReservationAppLockAsync(
+        string resource,
+        IDbContextTransaction tx,
+        CancellationToken ct)
+    {
+        if (!_dbContext.Database.IsSqlServer())
+        {
+            return 0;
+        }
+
+        var connection = _dbContext.Database.GetDbConnection();
+        if (connection.State != ConnectionState.Open)
+        {
+            await connection.OpenAsync(ct);
+        }
+
+        await using var cmd = connection.CreateCommand();
+        cmd.Transaction = tx.GetDbTransaction();
+        cmd.CommandType = CommandType.StoredProcedure;
+        cmd.CommandText = "sp_getapplock";
+
+        var resourceParam = cmd.CreateParameter();
+        resourceParam.ParameterName = "@Resource";
+        resourceParam.DbType = DbType.String;
+        resourceParam.Value = resource;
+        cmd.Parameters.Add(resourceParam);
+
+        var lockModeParam = cmd.CreateParameter();
+        lockModeParam.ParameterName = "@LockMode";
+        lockModeParam.DbType = DbType.String;
+        lockModeParam.Value = "Exclusive";
+        cmd.Parameters.Add(lockModeParam);
+
+        var lockOwnerParam = cmd.CreateParameter();
+        lockOwnerParam.ParameterName = "@LockOwner";
+        lockOwnerParam.DbType = DbType.String;
+        lockOwnerParam.Value = "Transaction";
+        cmd.Parameters.Add(lockOwnerParam);
+
+        var lockTimeoutParam = cmd.CreateParameter();
+        lockTimeoutParam.ParameterName = "@LockTimeout";
+        lockTimeoutParam.DbType = DbType.Int32;
+        lockTimeoutParam.Value = 10000;
+        cmd.Parameters.Add(lockTimeoutParam);
+
+        var returnParam = cmd.CreateParameter();
+        returnParam.ParameterName = "@ReturnValue";
+        returnParam.DbType = DbType.Int32;
+        returnParam.Direction = ParameterDirection.ReturnValue;
+        cmd.Parameters.Add(returnParam);
+
+        await cmd.ExecuteNonQueryAsync(ct);
+        return returnParam.Value is int code ? code : -1;
     }
 
     private static bool IsUniqueConstraintViolation(DbUpdateException ex)

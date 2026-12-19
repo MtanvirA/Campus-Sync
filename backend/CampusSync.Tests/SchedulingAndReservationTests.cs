@@ -1120,14 +1120,21 @@ public class SchedulingAndReservationTests : IClassFixture<CampusSyncTestWebAppl
             .ToListAsync();
         var freeRoom = await context.Rooms.FirstAsync(r => r.IsAvailable && !occupiedRoomIds.Contains(r.RoomId));
 
-        var conflictingSchedule = await context.ClassSchedules.FirstOrDefaultAsync(cs =>
-            cs.TeacherId == teacher2.TeacherId && cs.DayOfWeek == sqlDayOfWeek && cs.SlotNumber == schedule.SlotNumber);
+        var conflictingSchedule = await context.ClassSchedules
+            .Include(cs => cs.CourseOffering).ThenInclude(co => co.Semester)
+            .FirstOrDefaultAsync(cs =>
+                cs.TeacherId == teacher2.TeacherId &&
+                cs.DayOfWeek == sqlDayOfWeek &&
+                cs.SlotNumber == schedule.SlotNumber &&
+                cs.IsVerified &&
+                cs.CourseOffering.IsActive &&
+                cs.CourseOffering.Semester.IsActive);
         bool createdTempSchedule = false;
         if (conflictingSchedule == null)
         {
             conflictingSchedule = new ClassSchedule
             {
-                DayOfWeek = sqlDayOfWeek,
+                DayOfWeek = (byte)sqlDayOfWeek,
                 DayName = calendar.GetDayName(testDate),
                 SlotNumber = schedule.SlotNumber,
                 OfferingId = offering2.OfferingId,
@@ -1169,10 +1176,174 @@ public class SchedulingAndReservationTests : IClassFixture<CampusSyncTestWebAppl
         }
         finally
         {
+            await context.SlotReservations
+                .Where(r => r.OriginalScheduleId == schedule.ScheduleId && r.ClassDate == testDate)
+                .ExecuteDeleteAsync();
+            await context.ClassConfirmations
+                .Where(c => c.ScheduleId == schedule.ScheduleId && c.ClassDate == testDate)
+                .ExecuteDeleteAsync();
+
             if (createdTempSchedule)
             {
-                context.ClassSchedules.Remove(conflictingSchedule);
-                await context.SaveChangesAsync();
+                await context.ClassSchedules
+                    .Where(cs => cs.ScheduleId == conflictingSchedule.ScheduleId)
+                    .ExecuteDeleteAsync();
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(1)] // Sunday
+    [InlineData(2)] // Monday
+    [InlineData(3)] // Tuesday
+    [InlineData(4)] // Wednesday
+    [InlineData(5)] // Thursday
+    public async Task ConflictBlockedReservation_PersistsAuditLogRecord_AcrossAllTeachingDays(int sqlDayOfWeek)
+    {
+        var (context, calendar, confirmationService, _, _, reservationService, _, _) = CreateServices();
+        await context.Database.ExecuteSqlRawAsync("UPDATE Semesters SET IsActive = CASE WHEN SemesterId = 1 THEN 1 ELSE 0 END;");
+
+        var offerings = await context.CourseOfferings
+            .Include(co => co.Semester)
+            .Include(co => co.PrimaryTeacher)
+            .Where(co => co.IsActive && co.Semester.IsActive && co.PrimaryTeacher.Status == "Active")
+            .OrderBy(co => co.OfferingId)
+            .ToListAsync();
+
+        var offering1 = offerings[0];
+        var offering2 = offerings.First(o => o.PrimaryTeacherId != offering1.PrimaryTeacherId);
+        var teacher1 = offering1.PrimaryTeacher;
+        var teacher2 = offering2.PrimaryTeacher;
+
+        // Pick a deterministic future teaching date matching sqlDayOfWeek (independent of current weekday)
+        var testDate = calendar.GetNextTeachingDate();
+        while (calendar.GetSqlDayOfWeek(testDate) != sqlDayOfWeek)
+        {
+            testDate = testDate.AddDays(1);
+        }
+
+        var slot = await context.TimeSlots.FirstAsync(ts => ts.SlotNumber == 1);
+        var occupiedRoomIds = await context.ClassSchedules
+            .Where(cs => cs.DayOfWeek == sqlDayOfWeek && cs.SlotNumber == slot.SlotNumber)
+            .Select(cs => cs.RoomId)
+            .ToListAsync();
+        var freeRooms = await context.Rooms
+            .Where(r => r.IsAvailable && !occupiedRoomIds.Contains(r.RoomId))
+            .OrderBy(r => r.RoomId)
+            .Take(2)
+            .ToListAsync();
+
+        var schedule1 = await context.ClassSchedules
+            .Include(cs => cs.CourseOffering).ThenInclude(co => co.Semester)
+            .FirstOrDefaultAsync(cs =>
+                cs.TeacherId == teacher1.TeacherId &&
+                cs.DayOfWeek == sqlDayOfWeek &&
+                cs.SlotNumber == slot.SlotNumber &&
+                cs.IsVerified &&
+                cs.CourseOffering.IsActive &&
+                cs.CourseOffering.Semester.IsActive);
+
+        bool createdSchedule1 = false;
+        if (schedule1 == null)
+        {
+            schedule1 = new ClassSchedule
+            {
+                DayOfWeek = (byte)sqlDayOfWeek,
+                DayName = calendar.GetDayName(testDate),
+                SlotNumber = slot.SlotNumber,
+                OfferingId = offering1.OfferingId,
+                RoomId = freeRooms[0].RoomId,
+                TeacherId = teacher1.TeacherId,
+                IsVerified = true,
+                CreatedAt = DateTime.UtcNow
+            };
+            context.ClassSchedules.Add(schedule1);
+            await context.SaveChangesAsync();
+            createdSchedule1 = true;
+        }
+
+        var conflictingSchedule = await context.ClassSchedules
+            .Include(cs => cs.CourseOffering).ThenInclude(co => co.Semester)
+            .FirstOrDefaultAsync(cs =>
+                cs.TeacherId == teacher2.TeacherId &&
+                cs.DayOfWeek == sqlDayOfWeek &&
+                cs.SlotNumber == slot.SlotNumber &&
+                cs.IsVerified &&
+                cs.CourseOffering.IsActive &&
+                cs.CourseOffering.Semester.IsActive);
+
+        bool createdConflictSchedule = false;
+        if (conflictingSchedule == null)
+        {
+            var conflictRoom = freeRooms.First(r => r.RoomId != schedule1.RoomId);
+            conflictingSchedule = new ClassSchedule
+            {
+                DayOfWeek = (byte)sqlDayOfWeek,
+                DayName = calendar.GetDayName(testDate),
+                SlotNumber = slot.SlotNumber,
+                OfferingId = offering2.OfferingId,
+                RoomId = conflictRoom.RoomId,
+                TeacherId = teacher2.TeacherId,
+                IsVerified = true,
+                CreatedAt = DateTime.UtcNow
+            };
+            context.ClassSchedules.Add(conflictingSchedule);
+            await context.SaveChangesAsync();
+            createdConflictSchedule = true;
+        }
+
+        await context.ClassConfirmations
+            .Where(c => (c.ScheduleId == schedule1.ScheduleId || c.ScheduleId == conflictingSchedule.ScheduleId) && c.ClassDate == testDate)
+            .ExecuteDeleteAsync();
+        await context.SlotReservations
+            .Where(r => r.OriginalScheduleId == schedule1.ScheduleId && r.ClassDate == testDate)
+            .ExecuteDeleteAsync();
+
+        try
+        {
+            var preDeadlineUtc = calendar.GetConfirmationDeadline(testDate).AddHours(-4);
+            var (declined, declineErr) = await confirmationService.DeclineClassAsync(
+                schedule1.ScheduleId, teacher1.UserId, "Parameterized conflict audit test", testDate, preDeadlineUtc);
+            Assert.True(declined, declineErr);
+
+            var beforeCount = await context.AuditLogs
+                .CountAsync(a => a.ActorUserId == teacher2.UserId && a.Action == "Reservation blocked by conflict");
+
+            var (success, error, _) = await reservationService.CreateReservationAsync(new CreateReservationRequest
+            {
+                OriginalScheduleId = schedule1.ScheduleId,
+                ClassDate = testDate,
+                TargetOfferingId = offering2.OfferingId,
+                Purpose = $"Should fail with conflict on day {sqlDayOfWeek}"
+            }, teacher2.UserId, preDeadlineUtc);
+
+            Assert.False(success);
+            Assert.Contains("conflict", error, StringComparison.OrdinalIgnoreCase);
+
+            var afterCount = await context.AuditLogs
+                .CountAsync(a => a.ActorUserId == teacher2.UserId && a.Action == "Reservation blocked by conflict");
+            Assert.True(afterCount > beforeCount);
+        }
+        finally
+        {
+            await context.SlotReservations
+                .Where(r => r.OriginalScheduleId == schedule1.ScheduleId && r.ClassDate == testDate)
+                .ExecuteDeleteAsync();
+            await context.ClassConfirmations
+                .Where(c => (c.ScheduleId == schedule1.ScheduleId || c.ScheduleId == conflictingSchedule.ScheduleId) && c.ClassDate == testDate)
+                .ExecuteDeleteAsync();
+
+            if (createdConflictSchedule)
+            {
+                await context.ClassSchedules
+                    .Where(cs => cs.ScheduleId == conflictingSchedule.ScheduleId)
+                    .ExecuteDeleteAsync();
+            }
+            if (createdSchedule1)
+            {
+                await context.ClassSchedules
+                    .Where(cs => cs.ScheduleId == schedule1.ScheduleId)
+                    .ExecuteDeleteAsync();
             }
         }
     }
@@ -1551,6 +1722,88 @@ public class SchedulingAndReservationTests : IClassFixture<CampusSyncTestWebAppl
 
         var auditAfter = await context.AuditLogs.CountAsync(a => a.Action == "Slot reserved (FCFS)");
         Assert.Equal(auditBefore + 1, auditAfter);
+    }
+
+    [Fact]
+    public async Task SameTeacher_DifferentTargetOffering_SameReleasedSlot_IsRejected()
+    {
+        var (context, calendar, confirmationService, _, _, reservationService, _, _) = CreateServices();
+        var (teacher1, teacher2, schedule, offering2, testDate) = await SetupTestScheduleAsync(context, calendar);
+
+        var otherOffering = await context.CourseOfferings
+            .FirstOrDefaultAsync(co =>
+                co.PrimaryTeacherId == teacher2.TeacherId &&
+                co.OfferingId != offering2.OfferingId &&
+                co.IsActive &&
+                co.Semester.IsActive);
+
+        bool createdOtherOffering = false;
+        if (otherOffering == null)
+        {
+            var altCourse = await context.Courses.FirstAsync(c => c.CourseId != offering2.CourseId && c.IsActive);
+            otherOffering = new CourseOffering
+            {
+                CourseId = altCourse.CourseId,
+                SemesterId = offering2.SemesterId,
+                SectionId = offering2.SectionId,
+                PrimaryTeacherId = teacher2.TeacherId,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+            context.CourseOfferings.Add(otherOffering);
+            await context.SaveChangesAsync();
+            createdOtherOffering = true;
+        }
+
+        try
+        {
+            var beforeDeadlineUtc = calendar.GetConfirmationDeadline(testDate).AddHours(-2);
+            var (declined, err) = await confirmationService.DeclineClassAsync(
+                schedule.ScheduleId, teacher1.UserId, "Different offering test", testDate, beforeDeadlineUtc);
+            Assert.True(declined, err);
+
+            var first = await reservationService.CreateReservationAsync(new CreateReservationRequest
+            {
+                OriginalScheduleId = schedule.ScheduleId,
+                ClassDate = testDate,
+                TargetOfferingId = offering2.OfferingId,
+                Purpose = "First offering reservation"
+            }, teacher2.UserId, beforeDeadlineUtc);
+            Assert.True(first.Success, first.Error);
+
+            var second = await reservationService.CreateReservationAsync(new CreateReservationRequest
+            {
+                OriginalScheduleId = schedule.ScheduleId,
+                ClassDate = testDate,
+                TargetOfferingId = otherOffering.OfferingId,
+                Purpose = "Second different offering reservation"
+            }, teacher2.UserId, beforeDeadlineUtc);
+
+            Assert.False(second.Success);
+            Assert.Null(second.Reservation);
+
+            var activeCount = await context.SlotReservations.AsNoTracking()
+                .CountAsync(sr => sr.OriginalScheduleId == schedule.ScheduleId &&
+                                  sr.ClassDate == testDate &&
+                                  (sr.ReservationStatus == "Pending" || sr.ReservationStatus == "Reserved"));
+            Assert.Equal(1, activeCount);
+        }
+        finally
+        {
+            await context.SlotReservations
+                .Where(sr => sr.OriginalScheduleId == schedule.ScheduleId && sr.ClassDate == testDate)
+                .ExecuteDeleteAsync();
+            await context.ClassConfirmations
+                .Where(c => c.ScheduleId == schedule.ScheduleId && c.ClassDate == testDate)
+                .ExecuteDeleteAsync();
+
+            if (createdOtherOffering)
+            {
+                await context.CourseOfferings
+                    .Where(co => co.OfferingId == otherOffering.OfferingId)
+                    .ExecuteDeleteAsync();
+            }
+        }
     }
 
     [Fact]

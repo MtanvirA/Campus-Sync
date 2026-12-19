@@ -117,6 +117,7 @@ public class AuthenticationAndAuthorizationTests : IClassFixture<CampusSyncTestW
     public async Task Database_SeedUsers_HaveIdentityPasswordHashesAndRoles()
     {
         // Arrange
+        await TestIdentityInitializer.EnsureTestAccountsInitializedAsync();
         var options = new DbContextOptionsBuilder<CampusSyncDbContext>()
             .UseSqlServer(ConnectionString)
             .Options;

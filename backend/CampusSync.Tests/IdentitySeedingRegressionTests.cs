@@ -471,15 +471,12 @@ public class IdentitySeedingRegressionTests
                 ["CampusSync:DemoPassword"] = newDevPassword
             });
 
-        string? originalHash = null;
-        string? originalStamp = null;
+        var snapshots = await SnapshotDemoAccountsAsync(sp);
 
         using (var scope = sp.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<CampusSyncDbContext>();
             var user = await db.Users.FirstAsync(u => u.Email == demoEmail);
-            originalHash = user.PasswordHash;
-            originalStamp = user.SecurityStamp;
             user.PasswordHash = placeholderHash;
             await db.SaveChangesAsync();
         }
@@ -525,12 +522,7 @@ public class IdentitySeedingRegressionTests
         }
         finally
         {
-            using var restoreScope = sp.CreateScope();
-            var db = restoreScope.ServiceProvider.GetRequiredService<CampusSyncDbContext>();
-            var user = await db.Users.FirstAsync(u => u.Email == demoEmail);
-            user.PasswordHash = originalHash;
-            user.SecurityStamp = originalStamp;
-            await db.SaveChangesAsync();
+            await RestoreDemoAccountsAsync(sp, snapshots);
         }
     }
 
@@ -551,6 +543,7 @@ public class IdentitySeedingRegressionTests
                 ["CampusSync:DemoPassword"] = differentPassword
             });
 
+        var snapshots = await SnapshotDemoAccountsAsync(sp);
         string validDemoOriginalHash;
         string validDemoOriginalStamp;
 
@@ -558,6 +551,23 @@ public class IdentitySeedingRegressionTests
         {
             var db = scope.ServiceProvider.GetRequiredService<CampusSyncDbContext>();
             var admin = await db.Users.FirstAsync(u => u.Email == validDemoEmail);
+
+            // Ensure the demo account starts with a genuine valid PBKDF2 hash (independent of DB seed state)
+            if (string.IsNullOrEmpty(admin.PasswordHash) || IdentityDataSeeder.IsKnownPlaceholderPasswordHash(admin.PasswordHash))
+            {
+                var hasher = new PasswordHasher<ApplicationUser>();
+                admin.PasswordHash = hasher.HashPassword(admin, TestConfiguration.GetDemoPassword() ?? "CampusSync2026!#");
+            }
+            if (string.IsNullOrEmpty(admin.SecurityStamp))
+            {
+                admin.SecurityStamp = Guid.NewGuid().ToString();
+            }
+            if (string.IsNullOrEmpty(admin.ConcurrencyStamp))
+            {
+                admin.ConcurrencyStamp = Guid.NewGuid().ToString();
+            }
+            await db.SaveChangesAsync();
+
             validDemoOriginalHash = admin.PasswordHash!;
             validDemoOriginalStamp = admin.SecurityStamp!;
 
@@ -601,7 +611,39 @@ public class IdentitySeedingRegressionTests
                 db.Users.Remove(nonDemo);
                 await db.SaveChangesAsync();
             }
+
+            await RestoreDemoAccountsAsync(sp, snapshots);
         }
+    }
+
+    private sealed record DemoAccountSnapshot(string Email, string? PasswordHash, string? SecurityStamp, string? ConcurrencyStamp);
+
+    private static async Task<List<DemoAccountSnapshot>> SnapshotDemoAccountsAsync(IServiceProvider sp)
+    {
+        using var scope = sp.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CampusSyncDbContext>();
+        var emails = IdentityDataSeeder.DemoAccounts.Select(a => a.Email).ToArray();
+        var users = await db.Users.AsNoTracking().Where(u => emails.Contains(u.Email!)).ToListAsync();
+        return users.Select(u => new DemoAccountSnapshot(u.Email!, u.PasswordHash, u.SecurityStamp, u.ConcurrencyStamp)).ToList();
+    }
+
+    private static async Task RestoreDemoAccountsAsync(IServiceProvider sp, List<DemoAccountSnapshot> snapshots)
+    {
+        using var scope = sp.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CampusSyncDbContext>();
+        var emails = snapshots.Select(s => s.Email).ToArray();
+        var users = await db.Users.Where(u => emails.Contains(u.Email!)).ToListAsync();
+        foreach (var snap in snapshots)
+        {
+            var user = users.FirstOrDefault(u => u.Email == snap.Email);
+            if (user != null)
+            {
+                user.PasswordHash = snap.PasswordHash;
+                user.SecurityStamp = snap.SecurityStamp;
+                user.ConcurrencyStamp = snap.ConcurrencyStamp;
+            }
+        }
+        await db.SaveChangesAsync();
     }
 
     [Fact]
