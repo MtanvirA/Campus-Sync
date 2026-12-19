@@ -1,0 +1,285 @@
+/* ==============================================================================
+   Campus Sync — Class Representative Workspace Stylesheet (Stage 7)
+   Quiet Academic Precision: solid surfaces, 1px borders, IBM Plex Sans / Mono.
+   Zero gradients, zero backdrop blur, zero left-edge bars, zero emojis.
+   ============================================================================== */
+
+.cs-mono {
+  font-family: var(--cs-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Persistent Restrained Section-Scope Bar --- */
+.cs-cr-scope-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-card);
+  color: var(--cs-ink-secondary);
+  background: var(--cs-surface-subtle);
+  font-size: var(--cs-text-sm);
+}
+
+.cs-cr-scope-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-cr-scope-bar strong {
+  color: var(--cs-ink);
+  font-weight: 600;
+}
+
+/* --- Two-Column Responsive Layout --- */
+.cs-cr-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* --- Flat Icon Slot --- */
+.cs-cr-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--cs-border-subtle);
+  border-radius: var(--cs-radius-sm);
+  color: var(--cs-ink-secondary);
+  background: var(--cs-surface-subtle);
+}
+
+.cs-cr-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cs-cr-icon--brand {
+  color: var(--cs-brand);
+  background: var(--cs-brand-soft);
+  border-color: var(--cs-success-border);
+}
+
+.cs-cr-icon--info {
+  color: var(--cs-info);
+  background: var(--cs-info-soft);
+  border-color: var(--cs-info-border);
+}
+
+.cs-cr-icon--warning {
+  color: var(--cs-warning);
+  background: var(--cs-warning-soft);
+  border-color: var(--cs-warning-border);
+}
+
+.cs-cr-icon--danger {
+  color: var(--cs-danger);
+  background: var(--cs-danger-soft);
+  border-color: var(--cs-danger-border);
+}
+
+/* --- Flat List Items (Notices & Notifications) --- */
+.cs-cr-notice-item,
+.cs-cr-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--cs-border-subtle);
+}
+
+.cs-cr-notice-item:first-child {
+  padding-top: 0;
+}
+
+.cs-cr-notice-item:last-child,
+.cs-cr-notif-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.cs-cr-notif-item {
+  padding: 12px 14px;
+  border-radius: var(--cs-radius-sm);
+}
+
+.cs-cr-notif-item--unread {
+  margin-bottom: 6px;
+  border: 1px solid var(--cs-border);
+  background: var(--cs-brand-soft);
+}
+
+.cs-cr-list-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cs-cr-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-cr-list-title {
+  color: var(--cs-ink);
+  font-size: var(--cs-text-sm);
+  font-weight: 600;
+}
+
+.cs-cr-list-text {
+  margin: 4px 0 6px;
+  color: var(--cs-ink-secondary);
+  font-size: var(--cs-text-sm);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.cs-cr-list-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--cs-ink-muted);
+  font-size: var(--cs-text-xs);
+}
+
+/* --- Semantic Inline Feedback --- */
+.cs-cr-alert {
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-control);
+  color: var(--cs-ink);
+  background: var(--cs-surface-subtle);
+  font-size: var(--cs-text-sm);
+  line-height: 1.45;
+}
+
+.cs-cr-alert--success {
+  border-color: var(--cs-success-border);
+  color: var(--cs-success);
+  background: var(--cs-success-soft);
+}
+
+.cs-cr-alert--danger {
+  border-color: var(--cs-danger-border);
+  color: var(--cs-danger);
+  background: var(--cs-danger-soft);
+}
+
+/* --- Readonly Profile Inputs --- */
+.cs-cr-readonly[readonly] {
+  color: var(--cs-ink-secondary);
+  background: var(--cs-surface-subtle);
+  cursor: not-allowed;
+}
+
+/* --- Empty / Error States --- */
+.cs-cr-empty {
+  padding: 24px 16px;
+  color: var(--cs-ink-muted);
+  font-size: var(--cs-text-sm);
+  text-align: center;
+}
+
+.cs-cr-error {
+  padding: 20px 16px;
+  color: var(--cs-danger);
+  font-size: var(--cs-text-sm);
+  text-align: center;
+}
+
+/* --- Responsive Schedule Table (zero clipping / mobile paint safe) --- */
+.cs-cr-schedule-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.cs-cr-schedule-table th,
+.cs-cr-schedule-table td {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  vertical-align: middle;
+}
+
+.cs-cr-schedule-table th:last-child,
+.cs-cr-schedule-table td:last-child {
+  position: static;
+  border-inline-start: 0;
+  box-shadow: none;
+}
+
+.cs-cr-schedule-table tbody tr {
+  content-visibility: visible;
+}
+
+.cs-cr-schedule-table .schedule-time,
+.cs-cr-schedule-table .cs-status-cell {
+  white-space: nowrap;
+}
+
+.cs-row-cancelled td {
+  color: var(--cs-ink-muted);
+  background: var(--cs-canvas);
+}
+
+.cs-row-cancelled .cs-class-title {
+  text-decoration: line-through;
+}
+
+@media (max-width: 1023px) {
+  .cs-cr-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .cs-cr-schedule-table {
+    min-width: 0;
+  }
+
+  .cs-cr-schedule-table thead {
+    display: none;
+  }
+
+  .cs-cr-schedule-table,
+  .cs-cr-schedule-table tbody,
+  .cs-cr-schedule-table tr,
+  .cs-cr-schedule-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .cs-cr-schedule-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--cs-border-subtle);
+  }
+
+  .cs-cr-schedule-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .cs-cr-schedule-table td {
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .cs-cr-schedule-table .cs-status-cell {
+    margin-top: 6px;
+  }
+}

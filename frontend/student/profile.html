@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/student.css">
 </head>
 <body>
   <main class="page-shell narrow-shell">
@@ -20,26 +21,37 @@
       <a class="button secondary-button" href="dashboard.html">Back</a>
     </div>
 
-    <div id="profile-status-msg" style="display:none; padding:10px 14px; border-radius:6px; font-size:13px; margin-bottom:16px;"></div>
+    <div id="profile-status-msg" class="cs-inline-alert" style="display:none;" role="status" aria-live="polite"></div>
 
-    <form class="stack-form" id="student-profile-form">
-      <label for="profile-name">Full name
-        <input id="profile-name" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
-      </label>
-      <label for="profile-id">Student ID
-        <input id="profile-id" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
-      </label>
-      <label for="profile-email">University email
-        <input id="profile-email" type="email" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
-      </label>
-      <label for="profile-section">Batch and section
-        <input id="profile-section" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
-      </label>
-      <label for="profile-phone">Phone number
-        <input id="profile-phone" type="tel" placeholder="+880 1700 000 000">
-      </label>
-      <button class="button" type="submit" id="save-profile-btn">Save changes</button>
-    </form>
+    <section class="dashboard-card">
+      <div class="card-header">
+        <div>
+          <h2>Student record</h2>
+          <p>Institutional identity fields are managed by the department administrator.</p>
+        </div>
+      </div>
+
+      <form class="stack-form" id="student-profile-form">
+        <label for="profile-name">Full name
+          <input id="profile-name" class="cs-readonly-input" value="Loading..." readonly>
+        </label>
+        <label for="profile-id">Student ID
+          <input id="profile-id" class="cs-readonly-input cs-mono" value="Loading..." readonly>
+        </label>
+        <label for="profile-email">University email
+          <input id="profile-email" class="cs-readonly-input" type="email" value="Loading..." readonly>
+        </label>
+        <label for="profile-section">Batch and section
+          <input id="profile-section" class="cs-readonly-input" value="Loading..." readonly>
+        </label>
+        <label for="profile-phone">Phone number
+          <input id="profile-phone" class="cs-mono" type="tel" placeholder="+880 1700 000 000">
+        </label>
+        <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+          <button class="button" type="submit" id="save-profile-btn">Save changes</button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <script src="../js/config.js"></script>
@@ -64,16 +76,8 @@
 
       function showMessage(text, isError = false) {
         msgBox.textContent = text;
+        msgBox.className = `cs-inline-alert ${isError ? "cs-inline-alert--danger" : "cs-inline-alert--success"}`;
         msgBox.style.display = "block";
-        if (isError) {
-          msgBox.style.background = "#fef2f2";
-          msgBox.style.color = "#991b1b";
-          msgBox.style.border = "1px solid #f87171";
-        } else {
-          msgBox.style.background = "#f0fdf4";
-          msgBox.style.color = "#166534";
-          msgBox.style.border = "1px solid #86efac";
-        }
       }
 
       async function loadProfile() {
@@ -84,7 +88,7 @@
             nameInput.value = p.fullName || "";
             idInput.value = p.studentIdNumber || "N/A";
             emailInput.value = p.email || "";
-            secInput.value = `${p.batch || ''} · ${p.sectionName || ''} (${p.departmentName || ''})`;
+            secInput.value = `${p.batch || ''} · ${p.sectionName || ''}${p.departmentName ? ` (${p.departmentName})` : ''}`;
             phoneInput.value = p.phoneNumber || "";
           }
         } catch (err) {
@@ -101,8 +105,8 @@
 
           try {
             const phone = phoneInput.value.trim();
-            const res = await window.StudentApi.updateProfile({ phoneNumber: phone });
-            showMessage("✓ Profile contact details updated successfully.");
+            await window.StudentApi.updateProfile({ phoneNumber: phone });
+            showMessage("Profile contact details updated successfully.");
             saveBtn.textContent = "Changes saved";
             setTimeout(() => {
               saveBtn.disabled = false;

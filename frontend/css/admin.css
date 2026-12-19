@@ -1,0 +1,316 @@
+/* ==============================================================================
+   Campus Sync — Administrator Workspace Stylesheet (Stage 6)
+   Quiet Academic Precision: solid surfaces, 1px borders, IBM Plex Sans / Mono.
+   Zero gradients, zero backdrop blur, zero left-edge bars, zero emojis.
+   ============================================================================== */
+
+.cs-mono {
+  font-family: var(--cs-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-admin-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cs-admin-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-admin-search {
+  width: 220px;
+  min-width: 160px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-control);
+  color: var(--cs-ink);
+  background: var(--cs-surface);
+  font-size: var(--cs-text-sm);
+}
+
+.cs-admin-search::placeholder {
+  color: var(--cs-ink-muted);
+}
+
+.cs-admin-toolbar select {
+  width: auto;
+  min-height: 36px;
+}
+
+/* --- Compact Operational Attention Strip --- */
+.cs-admin-ops-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-card);
+  color: var(--cs-ink-secondary);
+  background: var(--cs-surface-subtle);
+  font-size: var(--cs-text-sm);
+}
+
+.cs-admin-ops-strip[hidden] {
+  display: none;
+}
+
+.cs-admin-ops-strip strong {
+  color: var(--cs-ink);
+  font-weight: 600;
+}
+
+.cs-admin-ops-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* --- Flat Icon Slot --- */
+.cs-admin-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--cs-border-subtle);
+  border-radius: var(--cs-radius-sm);
+  color: var(--cs-ink-secondary);
+  background: var(--cs-surface-subtle);
+}
+
+.cs-admin-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cs-admin-icon--brand {
+  color: var(--cs-brand);
+  background: var(--cs-brand-soft);
+  border-color: var(--cs-success-border);
+}
+
+.cs-admin-icon--info {
+  color: var(--cs-info);
+  background: var(--cs-info-soft);
+  border-color: var(--cs-info-border);
+}
+
+.cs-admin-icon--warning {
+  color: var(--cs-warning);
+  background: var(--cs-warning-soft);
+  border-color: var(--cs-warning-border);
+}
+
+.cs-admin-icon--danger {
+  color: var(--cs-danger);
+  background: var(--cs-danger-soft);
+  border-color: var(--cs-danger-border);
+}
+
+/* --- Dashboard Recent Audit Activity Rows --- */
+.cs-admin-audit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cs-border-subtle);
+}
+
+.cs-admin-audit-item:first-child {
+  padding-top: 0;
+}
+
+.cs-admin-audit-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.cs-admin-audit-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cs-admin-audit-action {
+  display: block;
+  color: var(--cs-ink);
+  font-size: var(--cs-text-sm);
+  font-weight: 600;
+}
+
+.cs-admin-audit-detail {
+  margin: 2px 0 4px;
+  color: var(--cs-ink-secondary);
+  font-size: var(--cs-text-xs);
+  line-height: 1.4;
+}
+
+.cs-admin-audit-meta {
+  color: var(--cs-ink-muted);
+  font-size: 11px;
+}
+
+/* --- Semantic Role Chips (Audit Log) --- */
+.cs-role-chip {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-sm);
+  color: var(--cs-ink-secondary);
+  background: var(--cs-surface-subtle);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.cs-role-chip--admin {
+  border-color: var(--cs-danger-border);
+  color: var(--cs-danger);
+  background: var(--cs-danger-soft);
+}
+
+.cs-role-chip--teacher {
+  border-color: var(--cs-info-border);
+  color: var(--cs-info);
+  background: var(--cs-info-soft);
+}
+
+.cs-role-chip--student {
+  border-color: var(--cs-success-border);
+  color: var(--cs-success);
+  background: var(--cs-success-soft);
+}
+
+.cs-role-chip--cr {
+  border-color: var(--cs-warning-border);
+  color: var(--cs-warning);
+  background: var(--cs-warning-soft);
+}
+
+/* --- Semantic Inline Modal Alert --- */
+.cs-admin-alert {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-control);
+  color: var(--cs-ink);
+  background: var(--cs-surface-subtle);
+  font-size: var(--cs-text-xs);
+  line-height: 1.45;
+}
+
+.cs-admin-alert--danger {
+  border-color: var(--cs-danger-border);
+  color: var(--cs-danger);
+  background: var(--cs-danger-soft);
+}
+
+/* --- Empty & Error States --- */
+.cs-admin-empty {
+  padding: 24px 16px;
+  color: var(--cs-ink-muted);
+  font-size: var(--cs-text-sm);
+  text-align: center;
+}
+
+.cs-admin-error {
+  padding: 20px 16px;
+  color: var(--cs-danger);
+  font-size: var(--cs-text-sm);
+  text-align: center;
+}
+
+/* --- Dashboard Today's Schedule Table (zero clipping / mobile paint safe) --- */
+.cs-admin-today-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.cs-admin-today-table th,
+.cs-admin-today-table td {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  vertical-align: middle;
+}
+
+.cs-admin-today-table th:last-child,
+.cs-admin-today-table td:last-child {
+  position: static;
+  border-inline-start: 0;
+  box-shadow: none;
+}
+
+.cs-admin-today-table tbody tr {
+  content-visibility: visible;
+}
+
+.cs-admin-today-table .schedule-time,
+.cs-admin-today-table .cs-status-cell {
+  white-space: nowrap;
+}
+
+/* --- Responsive Breakpoints --- */
+@media (max-width: 1023px) {
+  .cs-admin-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 639px) {
+  .cs-admin-toolbar,
+  .cs-admin-search,
+  .cs-admin-toolbar select {
+    width: 100%;
+  }
+
+  .cs-admin-today-table {
+    min-width: 0;
+  }
+
+  .cs-admin-today-table thead {
+    display: none;
+  }
+
+  .cs-admin-today-table,
+  .cs-admin-today-table tbody,
+  .cs-admin-today-table tr,
+  .cs-admin-today-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .cs-admin-today-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--cs-border-subtle);
+  }
+
+  .cs-admin-today-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .cs-admin-today-table td {
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .cs-admin-today-table .cs-status-cell {
+    margin-top: 6px;
+  }
+}

@@ -361,7 +361,7 @@
             reason || "Documented circumstance approved by course faculty (BR-11)"
           );
 
-          alert("✓ Extension successfully granted (BR-11 policy satisfied).");
+          alert("Extension successfully granted (BR-11 policy satisfied).");
           await window.openReviewModal(activeReviewAsgId);
           await renderAssignments();
         } catch (err) {
@@ -396,7 +396,7 @@
             );
 
             createDialog.close();
-            alert("✓ Assignment published to students.");
+            alert("Assignment published to students.");
             await renderAssignments();
           } catch (err) {
             alert(`Error publishing assignment: ${err.message}`);

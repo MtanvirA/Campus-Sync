@@ -146,7 +146,7 @@
 
             return `
               <li class="activity-item">
-                <span class="activity-icon">📄</span>
+                <span class="activity-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5h5.5l2.5 2.5v8.5H4V2.5Z"/><path d="M9.5 2.5V5H12"/></svg></span>
                 <div style="flex:1;">
                   <strong>${escapeHtml(res.title)}</strong>
                   <small style="display:block; color:var(--color-text-muted);">
@@ -156,7 +156,7 @@
                 <div style="display:flex; gap:8px; align-items:center;">
                   ${fileExists ? `
                     <a class="button secondary-button" style="padding:4px 10px; font-size:12px; text-decoration:none;" href="${escapeHtml(fileUrl)}" target="_blank" rel="noopener noreferrer">
-                      ⬇ Download
+                      Download
                     </a>
                   ` : `
                     <span style="font-size:11px; color:var(--color-text-muted); padding:4px 8px; border:1px solid #e2e8f0; border-radius:4px;">Unavailable</span>
@@ -182,7 +182,7 @@
         if (!confirm(`Are you sure you want to delete "${title}"?\nPer BR-12, this will be permanently removed.`)) return;
         try {
           await window.TeacherApi.deleteResource(id);
-          alert("✓ Resource removed from course repository.");
+          alert("Resource removed from course repository.");
           await renderTeacherResources();
         } catch (err) {
           alert(`Error deleting resource: ${err.message}`);
@@ -238,7 +238,7 @@
 
             await window.TeacherApi.uploadResource(formData);
 
-            msg.textContent = "✓ Resource uploaded and published to students.";
+            msg.textContent = "Resource uploaded and published to students.";
             msg.style.color = "var(--color-success, #16a34a)";
             document.getElementById("resource-title").value = "";
             fileInput.value = "";

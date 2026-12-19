@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/timetable.css">
 </head>
 <body>
   <header class="topbar">
@@ -75,40 +76,34 @@
           </div>
         </div>
 
-        <!-- Summary Metric Cards -->
-        <div class="summary-grid">
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Tomorrow's classes</span>
-              <span class="summary-icon">≡</span>
-            </div>
-            <div class="summary-value" data-count-total>0</div>
-            <div class="summary-meta" data-meta-date>Upcoming schedule</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Action required</span>
-              <span class="summary-icon">!</span>
-            </div>
-            <div class="summary-value" data-count-pending>0</div>
-            <div class="summary-meta warning">Pending decision</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Confirmed classes</span>
-              <span class="summary-icon">✓</span>
-            </div>
-            <div class="summary-value" data-count-confirmed>0</div>
-            <div class="summary-meta positive">Scheduled to take place</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Declined / Released</span>
-              <span class="summary-icon">◇</span>
-            </div>
-            <div class="summary-value" data-count-declined>0</div>
-            <div class="summary-meta">Available to faculty</div>
-          </article>
+        <!-- Calm completion banner when all decisions are done -->
+        <div class="cs-calm-banner" data-confirmations-all-done hidden>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M6.8 10.2l2.1 2.1 4.3-4.6"/></svg>
+          <span>No pending confirmations remain for the next teaching day.</span>
+        </div>
+
+        <!-- Compact Flat Metric Strip -->
+        <div class="cs-metric-strip" role="region" aria-label="Confirmation summary">
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Tomorrow's classes</span>
+            <div class="cs-metric-value" data-count-total>00</div>
+            <div class="cs-metric-meta" data-meta-date>Upcoming schedule</div>
+          </div>
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Action required</span>
+            <div class="cs-metric-value warning" data-count-pending>00</div>
+            <div class="cs-metric-meta">Pending decision</div>
+          </div>
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Confirmed classes</span>
+            <div class="cs-metric-value positive" data-count-confirmed>00</div>
+            <div class="cs-metric-meta">Scheduled to proceed</div>
+          </div>
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Declined / Released</span>
+            <div class="cs-metric-value info" data-count-declined>00</div>
+            <div class="cs-metric-meta">Open to faculty</div>
+          </div>
         </div>
 
         <!-- Scheduled Classes Table -->

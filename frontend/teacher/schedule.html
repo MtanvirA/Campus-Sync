@@ -8,22 +8,23 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/timetable.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button>
+      <button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation menu"></button>
       <a class="brand" href="dashboard.html">
         <span class="brand-mark">CS</span>
         <span class="brand-name">Campus <span>Sync</span></span>
       </a>
       <div class="topbar-actions">
-        <button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button>
+        <button class="icon-button" aria-label="Notifications"><span class="notification-count" data-notification-count></span></button>
         <div class="profile-menu">
-          <span class="profile-avatar" data-user-avatar>MB</span>
+          <span class="profile-avatar" data-user-avatar>CS</span>
           <span class="profile-info">
-            <strong class="profile-name" data-user-name>Golam Md. Muradul Bashir</strong>
-            <span class="profile-role" data-user-role>Professor</span>
+            <strong class="profile-name" data-user-name>Faculty Member</strong>
+            <span class="profile-role" data-user-role>Teacher</span>
           </span>
         </div>
       </div>
@@ -31,19 +32,7 @@
   </header>
 
   <div class="app-layout">
-    <aside class="sidebar">
-      <div class="sidebar-section">
-        <p class="sidebar-label">My workspace</p>
-        <nav class="sidebar-nav">
-          <a class="sidebar-link" href="dashboard.html"><i>◼</i><span>Overview</span></a>
-          <a class="sidebar-link" href="confirmations.html"><i>✓</i><span>Confirmations</span></a>
-          <a class="sidebar-link" href="reservations.html"><i>◇</i><span>Reserve a slot</span></a>
-          <a class="sidebar-link active" href="schedule.html"><i>≡</i><span>My schedule</span></a>
-          <a class="sidebar-link" href="courses.html"><i>▦</i><span>My courses</span></a>
-          <a class="sidebar-link" href="notifications.html"><i>!</i><span>Notifications</span></a>
-        </nav>
-      </div>
-    </aside>
+    <aside class="sidebar"></aside>
 
     <main class="main-content">
       <div class="content-container">
@@ -51,7 +40,7 @@
           <div>
             <p class="eyebrow">Academic Timetable</p>
             <h1>My teaching schedule</h1>
-            <p data-schedule-subtitle>Current semester schedule &middot; Golam Md. Muradul Bashir</p>
+            <p data-schedule-subtitle>Weekly routine, live confirmations, released slots, and makeup reservations.</p>
           </div>
           <div class="quick-actions">
             <a class="button" href="confirmations.html">Class confirmations</a>
@@ -59,49 +48,41 @@
           </div>
         </div>
 
-        <div class="summary-grid">
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Assigned classes</span>
-              <span class="summary-icon">≡</span>
-            </div>
-            <div class="summary-value" data-schedule-assigned-count>0</div>
-            <div class="summary-meta">Across assigned courses</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Confirmed classes</span>
-              <span class="summary-icon">✓</span>
-            </div>
-            <div class="summary-value" data-schedule-confirmed-count>0</div>
-            <div class="summary-meta positive">Ready to take place</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Declined / Released</span>
-              <span class="summary-icon">◇</span>
-            </div>
-            <div class="summary-value" data-schedule-released-count>0</div>
-            <div class="summary-meta">Released to pool</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Reserved extra classes</span>
-              <span class="summary-icon">✦</span>
-            </div>
-            <div class="summary-value" data-schedule-reserved-count>0</div>
-            <div class="summary-meta info">Makeup / Extra sessions</div>
-          </article>
+        <div class="cs-metric-strip" role="region" aria-label="Schedule summary">
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Assigned classes</span>
+            <div class="cs-metric-value" data-schedule-assigned-count>00</div>
+            <div class="cs-metric-meta">Across assigned courses</div>
+          </div>
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Confirmed classes</span>
+            <div class="cs-metric-value positive" data-schedule-confirmed-count>00</div>
+            <div class="cs-metric-meta">Scheduled to proceed</div>
+          </div>
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Declined / Released</span>
+            <div class="cs-metric-value info" data-schedule-released-count>00</div>
+            <div class="cs-metric-meta">Released to pool</div>
+          </div>
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Reserved / Makeup</span>
+            <div class="cs-metric-value" data-schedule-reserved-count>00</div>
+            <div class="cs-metric-meta">Extra sessions</div>
+          </div>
         </div>
 
         <section class="dashboard-card">
-          <div class="card-header">
+          <div class="tt-toolbar">
             <div>
-              <h2>Weekly routine &amp; session status</h2>
-              <p>Reflects real-time confirmations, releases, and reserved extra classes.</p>
+              <h2 style="margin:0; font-size: var(--cs-text-h2); font-weight:600;">Weekly routine &amp; session status</h2>
+              <p class="page-description" style="font-size: var(--cs-text-xs);">Five teaching days (Sunday–Thursday) derived directly from active schedule records.</p>
             </div>
-            <div style="display: flex; gap: 8px;">
-              <select data-schedule-day-filter aria-label="Filter schedule by day" style="width: auto; padding: 6px 10px; font-size: 12px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div class="tt-view-toggle" data-schedule-view-toggle role="group" aria-label="Timetable view mode">
+                <button type="button" class="tt-view-btn is-active" data-view-mode="grid" aria-pressed="true">Weekly grid</button>
+                <button type="button" class="tt-view-btn" data-view-mode="list" aria-pressed="false">Table list</button>
+              </div>
+              <select data-schedule-day-filter aria-label="Filter schedule by day" style="width:auto; min-height:32px; padding:4px 10px; font-size:12px;">
                 <option value="all">All teaching days</option>
                 <option value="Sunday">Sunday</option>
                 <option value="Monday">Monday</option>
@@ -111,7 +92,23 @@
               </select>
             </div>
           </div>
-          <div class="table-wrap">
+
+          <!-- 7-State Accessible Legend (Colour + Border + Icon + Text) -->
+          <div class="tt-legend" data-timetable-legend aria-label="Timetable status legend"></div>
+
+          <!-- Desktop 5-Day × Period Grid -->
+          <div class="tt-desktop-grid-wrap" data-auto-responsive="true" data-teacher-timetable-grid>
+            <div style="padding:24px; text-align:center;">
+              <div class="spinner" style="margin:0 auto 8px;"></div>
+              <p style="color:var(--cs-ink-muted); font-size:13px; margin:0;">Loading weekly timetable...</p>
+            </div>
+          </div>
+
+          <!-- Mobile Day-Agenda View (< 1024px) -->
+          <div class="tt-mobile-agenda" data-auto-responsive="true" data-teacher-timetable-agenda></div>
+
+          <!-- Table List View (toggled on desktop) -->
+          <div class="table-wrap tt-hidden" data-teacher-schedule-list>
             <table class="data-table">
               <thead>
                 <tr>
@@ -119,9 +116,9 @@
                   <th scope="col">Time</th>
                   <th scope="col">Course</th>
                   <th scope="col">Room / Lab</th>
-                  <th scope="col">Semester</th>
+                  <th scope="col">Batch / Section</th>
                   <th scope="col">Status</th>
-                  <th scope="col" style="text-align: right">Remarks</th>
+                  <th scope="col" style="text-align:right">Remarks</th>
                 </tr>
               </thead>
               <tbody data-teacher-schedule-body>
@@ -142,4 +139,3 @@
   <script src="../js/dashboard.js"></script>
 </body>
 </html>
-

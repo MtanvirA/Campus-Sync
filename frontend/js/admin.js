@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     dialog.innerHTML = `
       <h2>${title}</h2>
       ${subtitle ? `<p style="margin:0 0 16px 0; color:var(--color-text-secondary); font-size:12px;">${subtitle}</p>` : ''}
-      <div id="admin-modal-error" style="display:none; padding:10px 12px; margin-bottom:14px; background:#fef2f2; border:1px solid #fecaca; border-radius:6px; color:#991b1b; font-size:12px;"></div>
+      <div id="admin-modal-error" class="cs-admin-alert cs-admin-alert--danger" style="display:none;"></div>
       <form id="admin-modal-form" style="display:grid; gap:12px;">
         ${formHtml}
         <div class="dialog-actions" style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
@@ -91,7 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const categorySelect = document.querySelector("[data-audit-filter]");
 
     async function loadAuditLogs() {
-      body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading audit records...</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="cs-admin-empty">Loading audit records...</td></tr>';
       try {
         cachedLogs = await window.AdminApi.getAuditLogs();
         renderFilteredLogs();
@@ -136,19 +136,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         else if (item.category === "Assignment" || item.category === "Schedule") catBadge = "primary";
         else if (item.category === "System") catBadge = "danger";
 
-        let roleBadgeStyle = "font-size:10px; padding:2px 6px; border-radius:4px; margin-left:4px; font-weight:600; background:#f1f5f9; color:var(--color-text-secondary);";
+        let roleChipClass = "cs-role-chip";
         const role = item.role || item.actorRole || "User";
-        if (role === "Teacher") roleBadgeStyle = "font-size:10px; padding:2px 6px; border-radius:4px; margin-left:4px; font-weight:600; background:#eff6ff; color:#1d4ed8;";
-        else if (role === "Student") roleBadgeStyle = "font-size:10px; padding:2px 6px; border-radius:4px; margin-left:4px; font-weight:600; background:#f0fdf4; color:#15803d;";
-        else if (role === "ClassRepresentative" || role === "CR") roleBadgeStyle = "font-size:10px; padding:2px 6px; border-radius:4px; margin-left:4px; font-weight:600; background:#fef3c7; color:#b45309;";
-        else if (role === "Administrator" || role === "Admin") roleBadgeStyle = "font-size:10px; padding:2px 6px; border-radius:4px; margin-left:4px; font-weight:600; background:#fdf2f8; color:#be185d;";
+        if (role === "Teacher") roleChipClass = "cs-role-chip cs-role-chip--teacher";
+        else if (role === "Student") roleChipClass = "cs-role-chip cs-role-chip--student";
+        else if (role === "ClassRepresentative" || role === "CR") roleChipClass = "cs-role-chip cs-role-chip--cr";
+        else if (role === "Administrator" || role === "Admin") roleChipClass = "cs-role-chip cs-role-chip--admin";
 
         return `
           <tr>
             <td class="primary-cell"><strong>${item.action}</strong></td>
-            <td>${item.actor || 'System'} <span style="${roleBadgeStyle}">${role}</span></td>
-            <td>${item.target || '-'} <small style="display:block; color:var(--color-text-secondary); font-size:11px;">${item.details || ''}</small></td>
-            <td>${item.time || ''}</td>
+            <td>${item.actor || 'System'} <span class="${roleChipClass}">${role}</span></td>
+            <td>${item.target || '-'} <small style="display:block; color:var(--cs-ink-secondary); font-size:11px;">${item.details || ''}</small></td>
+            <td class="cs-mono">${item.time || ''}</td>
             <td><span class="status-badge ${catBadge}">${item.category || 'System'}</span></td>
           </tr>
         `;
@@ -170,9 +170,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const roleFilter = document.querySelector('select[aria-label="Filter by role"]') || document.querySelector(".card-header select");
 
     async function loadUsers() {
-      body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading users...</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="cs-admin-empty">Loading users...</td></tr>';
       try {
         cachedUsers = await window.AdminApi.getUsers();
+        const usersSub = document.querySelector("[data-admin-users-subtitle]");
+        if (usersSub) {
+          usersSub.textContent = `${cachedUsers.length} authenticated ${cachedUsers.length === 1 ? "account" : "accounts"}`;
+        }
         renderUsers();
       } catch (err) {
         console.error("Failed to load users:", err);
@@ -242,8 +246,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (searchInput) searchInput.addEventListener("input", renderUsers);
 
     // Bind "Add user" button
-    const addUserBtn = document.querySelector(".page-header .button, .card-header .button");
-    if (addUserBtn && addUserBtn.textContent.includes("Add user")) {
+    const addUserBtn = Array.from(document.querySelectorAll(".page-header .button, .card-header .button"))
+      .find(b => b.textContent.toLowerCase().includes("add user"));
+    if (addUserBtn) {
       addUserBtn.addEventListener("click", () => {
         openAdminModal({
           title: "Add New User Account",
@@ -264,7 +269,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               </select>
             </label>
             <label>Initial Password
-              <input type="password" name="password" required minlength="8" value="CampusSync2026!#">
+              <input type="password" name="password" required minlength="8" placeholder="Minimum 8 characters">
             </label>
           `,
           onSubmit: async (form) => {
@@ -293,7 +298,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let cachedTeachers = [];
 
     async function loadTeachers() {
-      body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading faculty directory...</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="cs-admin-empty">Loading faculty directory...</td></tr>';
       try {
         cachedTeachers = await window.AdminApi.getTeachers();
         renderTeachers();
@@ -446,7 +451,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               <input type="text" name="officeRoom" placeholder="e.g. Room 402, Academic Bldg">
             </label>
             <label>Initial Password
-              <input type="password" name="password" required minlength="8" value="CampusSync2026!#">
+              <input type="password" name="password" required minlength="8" placeholder="Minimum 8 characters">
             </label>
           `,
           onSubmit: async (form) => {
@@ -477,7 +482,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let cachedStudents = [];
 
     async function loadStudents() {
-      body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading student directory...</td></tr>';
+      body.innerHTML = '<tr><td colspan="5" class="cs-admin-empty">Loading student directory...</td></tr>';
       try {
         cachedStudents = await window.AdminApi.getStudents();
         renderStudents();
@@ -655,7 +660,7 @@ document.addEventListener("DOMContentLoaded", async () => {
               <select name="sectionId" required>${secOptions || '<option value="1">Section A</option>'}</select>
             </label>
             <label>Initial Password
-              <input type="password" name="password" required minlength="8" value="CampusSync2026!#">
+              <input type="password" name="password" required minlength="8" placeholder="Minimum 8 characters">
             </label>
           `,
           onSubmit: async (form) => {
@@ -688,7 +693,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let cachedCourses = [];
 
     async function loadCourses() {
-      body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading courses...</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="cs-admin-empty">Loading courses...</td></tr>';
       try {
         cachedCourses = await window.AdminApi.getCourses();
         renderCourses();
@@ -751,8 +756,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (searchInput) searchInput.addEventListener("input", renderCourses);
 
     // "Create course" button
-    const createCourseBtn = document.querySelector(".card-header .button, .page-header .button");
-    if (createCourseBtn && createCourseBtn.textContent.includes("course")) {
+    const createCourseBtn = Array.from(document.querySelectorAll(".card-header .button, .page-header .button"))
+      .find(b => b.textContent.toLowerCase().includes("course"));
+    if (createCourseBtn) {
       createCourseBtn.addEventListener("click", async () => {
         let depts = [];
         try { depts = await window.AdminApi.getDepartments(); } catch {}
@@ -814,7 +820,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let cachedRooms = [];
 
     async function loadRooms() {
-      body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading facilities...</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="cs-admin-empty">Loading facilities...</td></tr>';
       try {
         cachedRooms = await window.AdminApi.getRooms();
         renderRooms();
@@ -984,7 +990,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let cachedSchedules = [];
 
     async function loadSchedules() {
-      body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading master schedule...</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="cs-admin-empty">Loading master schedule...</td></tr>';
       try {
         cachedSchedules = await window.AdminApi.getSchedules();
         renderSchedules();
@@ -1202,9 +1208,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     let cachedReservations = [];
 
     async function loadReservations() {
-      body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading reservations...</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="cs-admin-empty">Loading reservations...</td></tr>';
       try {
         cachedReservations = await window.AdminApi.getReservations();
+        const countBadge = document.querySelector("[data-admin-count-badge]");
+        if (countBadge) {
+          countBadge.textContent = `${cachedReservations.length} ${cachedReservations.length === 1 ? "record" : "records"}`;
+        }
         renderReservations();
       } catch (err) {
         console.error("Failed to load reservations:", err);
@@ -1265,7 +1275,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     async function loadNotices() {
-      body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading notice register...</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" class="cs-admin-empty">Loading notice register...</td></tr>';
       try {
         cachedNotices = await window.AdminApi.getNotices();
         renderNotices();
@@ -1358,8 +1368,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (searchInput) searchInput.addEventListener("input", renderNotices);
 
     // "Create notice" button
-    const createNoticeBtn = document.querySelector(".card-header .button, .page-header .button");
-    if (createNoticeBtn && createNoticeBtn.textContent.includes("notice")) {
+    const createNoticeBtn = Array.from(document.querySelectorAll(".card-header .button, .page-header .button"))
+      .find(b => b.textContent.toLowerCase().includes("notice"));
+    if (createNoticeBtn) {
       createNoticeBtn.addEventListener("click", () => {
         openAdminModal({
           title: "Publish Department Notice",
@@ -1531,59 +1542,12 @@ function refreshAdminStyles() {
 }
 
 function ensureAdminShell() {
-  if (document.querySelector(".topbar")) return;
-  const links = [
-    ["dashboard.html", "bi bi-speedometer2", "Overview"],
-    ["users.html", "bi bi-people", "Users"],
-    ["teachers.html", "bi bi-person-workspace", "Teachers"],
-    ["students.html", "bi bi-mortarboard", "Students"],
-    ["courses.html", "bi bi-journal-text", "Courses"],
-    ["rooms.html", "bi bi-building", "Rooms & labs"],
-    ["schedules.html", "bi bi-calendar3", "Schedules"],
-    ["reservations.html", "bi bi-calendar-check", "Reservations"],
-    ["notices.html", "bi bi-megaphone", "Notices"],
-    ["audit-log.html", "bi bi-clock-history", "Audit log"]
-  ];
-  const nav = links.map(([href, icon, label]) => `<a class="sidebar-link${window.location.pathname.endsWith(href) ? " active" : ""}" href="${href}"><i class="${icon}" aria-hidden="true"></i><span>${label}</span></a>`).join("");
-  const header = document.createElement("header");
-  header.className = "topbar";
-  header.innerHTML = `<div class="topbar-inner"><a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a><nav class="top-nav" aria-label="Primary navigation">${nav}</nav><div class="topbar-actions"><button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count style="display:none;"></span></button><div class="profile-menu"><span class="profile-avatar" data-user-avatar>SK</span><span class="profile-info"><strong class="profile-name" data-user-name>Administrator</strong><span class="profile-role" data-user-role>Administrator</span></span><button class="logout-button" type="button" data-logout>Log out</button></div></div></div>`;
-  document.body.prepend(header);
-
+  if (typeof window.ensureSharedNavigation === "function") {
+    window.ensureSharedNavigation();
+  }
   ensureAdminNotificationPopover();
-
-  const nameEl = header.querySelector("[data-user-name]");
-  const roleEl = header.querySelector("[data-user-role]");
-  const avatarEl = header.querySelector("[data-user-avatar]");
-
-  if (window.Auth) {
-    window.Auth.getCurrentUser().then((authUser) => {
-      if (authUser && authUser.isAuthenticated) {
-        if (nameEl) nameEl.textContent = authUser.fullName || authUser.email;
-        if (roleEl) roleEl.textContent = authUser.role;
-        if (avatarEl) avatarEl.textContent = authUser.initials || "CS";
-      }
-    }).catch(() => {});
-  }
-
-  const logoutBtn = header.querySelector("[data-logout]");
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", async () => {
-      if (window.Auth) {
-        await window.Auth.logout();
-      } else {
-        try { window.sessionStorage.clear(); } catch (e) { window.sessionStorage.removeItem("campusSyncUser"); }
-        window.location.href = "../login.html";
-      }
-    });
-  }
 }
 
 function loadAdminIcons() {
-  if (document.querySelector("[data-bootstrap-icons]")) return;
-  const icons = document.createElement("link");
-  icons.rel = "stylesheet";
-  icons.href = "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css";
-  icons.setAttribute("data-bootstrap-icons", "true");
-  document.head.appendChild(icons);
+  // Stage 2: External Bootstrap Icons CDN injection retired in favor of local inline SVG icons.
 }

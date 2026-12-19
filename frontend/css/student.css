@@ -1,0 +1,574 @@
+/* ==============================================================================
+   Campus Sync — Student Workspace Stylesheet (Stage 5)
+   Quiet Academic Precision: solid surfaces, 1px borders, IBM Plex Sans / Mono.
+   Zero gradients, zero backdrop blur, zero left-edge bars, zero emojis.
+   ============================================================================== */
+
+.cs-mono {
+  font-family: var(--cs-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid var(--cs-border-subtle);
+  border-radius: var(--cs-radius-sm);
+  color: var(--cs-ink-secondary);
+  background: var(--cs-surface-subtle);
+}
+
+.cs-item-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cs-item-icon--brand {
+  color: var(--cs-brand);
+  background: var(--cs-brand-soft);
+  border-color: var(--cs-success-border);
+}
+
+.cs-item-icon--info {
+  color: var(--cs-info);
+  background: var(--cs-info-soft);
+  border-color: var(--cs-info-border);
+}
+
+.cs-item-icon--warning {
+  color: var(--cs-warning);
+  background: var(--cs-warning-soft);
+  border-color: var(--cs-warning-border);
+}
+
+.cs-item-icon--danger {
+  color: var(--cs-danger);
+  background: var(--cs-danger-soft);
+  border-color: var(--cs-danger-border);
+}
+
+/* --- Subtle CR Workspace Return Banner (shown only when user has CR role) --- */
+.cs-cr-link-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-card);
+  background: var(--cs-surface-subtle);
+  font-size: var(--cs-text-sm);
+  color: var(--cs-ink-secondary);
+}
+
+.cs-cr-link-banner[hidden] {
+  display: none;
+}
+
+.cs-cr-link-banner strong {
+  color: var(--cs-ink);
+  font-weight: 600;
+}
+
+/* --- Priority 1: Next Upcoming Class Focal Panel --- */
+.cs-next-class-panel {
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-card);
+  background: var(--cs-surface);
+}
+
+.cs-next-class-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.cs-next-class-eyebrow {
+  margin: 0;
+  color: var(--cs-brand);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cs-next-class-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cs-next-class-title {
+  margin: 0;
+  color: var(--cs-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cs-next-class-code {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 6px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-sm);
+  color: var(--cs-brand);
+  background: var(--cs-brand-soft);
+  font-family: var(--cs-font-mono);
+  font-size: var(--cs-text-xs);
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.cs-next-class-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cs-border-subtle);
+  color: var(--cs-ink-secondary);
+  font-size: var(--cs-text-sm);
+}
+
+.cs-next-class-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-next-class-meta-item svg {
+  width: 14px;
+  height: 14px;
+  color: var(--cs-ink-muted);
+  flex-shrink: 0;
+}
+
+.cs-next-class-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--cs-ink-secondary);
+  font-size: var(--cs-text-sm);
+}
+
+.cs-next-class-empty strong {
+  display: block;
+  color: var(--cs-ink);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+/* --- Student Dashboard Responsive Two-Column Layout --- */
+.cs-student-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.cs-student-side-stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* --- Today's Classes Table Row State & Clipping Prevention --- */
+.cs-today-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+.cs-today-table th,
+.cs-today-table td {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  vertical-align: middle;
+}
+
+.cs-today-table th:last-child,
+.cs-today-table td:last-child {
+  position: static;
+  border-inline-start: 0;
+  box-shadow: none;
+}
+
+.cs-today-table tbody tr {
+  content-visibility: visible;
+}
+
+.cs-today-table .schedule-time,
+.cs-today-table .cs-status-cell {
+  white-space: nowrap;
+}
+
+.cs-today-table .cs-room-cell {
+  min-width: 110px;
+}
+
+.cs-row-cancelled td {
+  color: var(--cs-ink-muted);
+  background: var(--cs-canvas);
+}
+
+.cs-row-cancelled .cs-class-title {
+  text-decoration: line-through;
+}
+
+@media (max-width: 639px) {
+  .cs-today-table {
+    min-width: 0;
+  }
+
+  .cs-today-table thead {
+    display: none;
+  }
+
+  .cs-today-table,
+  .cs-today-table tbody,
+  .cs-today-table tr,
+  .cs-today-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .cs-today-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--cs-border-subtle);
+  }
+
+  .cs-today-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .cs-today-table td {
+    padding: 2px 0;
+    border: 0;
+  }
+
+  .cs-today-table .cs-room-cell {
+    min-width: 0;
+    color: var(--cs-ink-secondary);
+    font-size: var(--cs-text-xs);
+  }
+
+  .cs-today-table .cs-status-cell {
+    margin-top: 6px;
+  }
+}
+
+/* --- Upcoming Assignments & Deadlines List --- */
+.cs-deadline-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-deadline-item {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cs-border-subtle);
+}
+
+.cs-deadline-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.cs-deadline-item:first-child {
+  padding-top: 0;
+}
+
+.cs-deadline-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cs-deadline-title {
+  color: var(--cs-ink);
+  font-size: var(--cs-text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.cs-deadline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--cs-ink-muted);
+  font-size: var(--cs-text-xs);
+}
+
+/* --- Shared Flat List Items (Notices, Resources, Notifications) --- */
+.cs-notice-item,
+.cs-resource-item,
+.cs-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--cs-border-subtle);
+}
+
+.cs-notice-item:last-child,
+.cs-resource-item:last-child,
+.cs-notif-item:last-child {
+  border-bottom: 0;
+}
+
+.cs-notif-item {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--cs-border-subtle);
+  border-radius: var(--cs-radius-sm);
+}
+
+.cs-notif-item--unread {
+  margin-bottom: 6px;
+  border: 1px solid var(--cs-border);
+  background: var(--cs-brand-soft);
+}
+
+.cs-list-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.cs-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cs-list-title {
+  color: var(--cs-ink);
+  font-size: var(--cs-text-sm);
+  font-weight: 600;
+}
+
+.cs-list-text {
+  margin: 4px 0 6px;
+  color: var(--cs-ink-secondary);
+  font-size: var(--cs-text-sm);
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.cs-list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--cs-ink-muted);
+  font-size: var(--cs-text-xs);
+}
+
+.cs-list-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cs-list-meta-item svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.cs-list-empty {
+  padding: 28px 16px;
+  color: var(--cs-ink-muted);
+  font-size: var(--cs-text-sm);
+  text-align: center;
+}
+
+.cs-list-empty strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--cs-ink);
+  font-weight: 600;
+}
+
+/* --- Discussion Thread Replies (no left-edge accent bar) --- */
+.cs-discussion-replies {
+  margin-left: 40px;
+  display: grid;
+  gap: 8px;
+}
+
+.cs-discussion-reply {
+  padding: 10px 12px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-sm);
+  background: var(--cs-surface-subtle);
+}
+
+.cs-discussion-reply-form {
+  display: flex;
+  gap: 8px;
+  margin-left: 40px;
+  margin-top: 8px;
+}
+
+.cs-discussion-composer {
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-control);
+  background: var(--cs-surface-subtle);
+}
+
+/* --- Semantic Inline Alerts (Modals, Forms, Profile Feedback) --- */
+.cs-inline-alert {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-control);
+  color: var(--cs-ink);
+  background: var(--cs-surface-subtle);
+  font-size: var(--cs-text-sm);
+  line-height: 1.45;
+}
+
+.cs-inline-alert--danger {
+  border-color: var(--cs-danger-border);
+  color: var(--cs-danger);
+  background: var(--cs-danger-soft);
+}
+
+.cs-inline-alert--success {
+  border-color: var(--cs-success-border);
+  color: var(--cs-success);
+  background: var(--cs-success-soft);
+}
+
+.cs-inline-alert--info {
+  border-color: var(--cs-info-border);
+  color: var(--cs-info);
+  background: var(--cs-info-soft);
+}
+
+/* --- Submission Dialog --- */
+.cs-student-dialog {
+  width: min(520px, calc(100vw - 24px));
+  padding: 24px;
+  border: 1px solid var(--cs-border);
+  border-radius: var(--cs-radius-modal);
+  color: var(--cs-ink);
+  background: var(--cs-surface);
+}
+
+.cs-student-dialog::backdrop {
+  background: rgba(20, 25, 31, 0.45);
+}
+
+/* --- Readonly Input Styling (Profile) --- */
+.cs-readonly-input[readonly] {
+  color: var(--cs-ink-secondary);
+  background: var(--cs-surface-subtle);
+  cursor: not-allowed;
+}
+
+/* --- Student Timetable Makeup / Extra Sessions --- */
+.cs-makeup-section {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--cs-border);
+}
+
+.cs-makeup-list {
+  display: grid;
+  gap: 10px;
+}
+
+.cs-makeup-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--cs-slot-makeup-border);
+  border-radius: var(--cs-radius-control);
+  color: var(--cs-slot-makeup-ink);
+  background: var(--cs-slot-makeup-bg);
+}
+
+.cs-makeup-title {
+  color: var(--cs-ink);
+  font-size: var(--cs-text-sm);
+  font-weight: 600;
+}
+
+.cs-makeup-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  color: var(--cs-ink-secondary);
+  font-size: var(--cs-text-xs);
+}
+
+.cs-makeup-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cs-makeup-meta-item svg {
+  width: 13px;
+  height: 13px;
+  color: var(--cs-ink-muted);
+  flex-shrink: 0;
+}
+
+/* --- Responsive Breakpoints --- */
+@media (max-width: 1023px) {
+  .cs-student-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .cs-next-class-panel {
+    padding: 14px 16px;
+  }
+
+  .cs-next-class-title {
+    font-size: 1rem;
+  }
+
+  .cs-discussion-replies,
+  .cs-discussion-reply-form {
+    margin-left: 0;
+  }
+
+  .cs-discussion-reply-form {
+    flex-direction: column;
+  }
+
+  .cs-resource-item {
+    flex-wrap: wrap;
+  }
+}

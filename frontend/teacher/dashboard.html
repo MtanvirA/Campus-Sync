@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/timetable.css">
 </head>
 <body>
   <header class="topbar">
@@ -50,8 +51,8 @@
         <div class="page-header dashboard-intro">
           <div>
             <p class="eyebrow">Faculty Workspace</p>
-            <h1>Good morning, <span data-greeting-name>Muradul Bashir</span></h1>
-            <p>Keep tomorrow's academic classes confirmed before the 9:00 PM confirmation cutoff.</p>
+            <h1>Welcome, <span data-greeting-name>Faculty Member</span></h1>
+            <p>Review and confirm tomorrow's classes before the 9:00 PM Asia/Dhaka cutoff.</p>
           </div>
           <div class="quick-actions">
             <a class="button" href="confirmations.html">Review confirmations</a>
@@ -62,10 +63,10 @@
         <!-- Dynamic Deadline Reminder Banner -->
         <div class="deadline-banner" data-dashboard-deadline-banner>
           <div>
-            <span class="status-dot" data-dashboard-deadline-dot style="background: var(--color-warning)"></span>
+            <span class="status-dot" data-dashboard-deadline-dot style="background: var(--cs-warning)"></span>
             <span>
-              <strong>Dynamic Schedule Confirmation (BR-01):</strong> 
-              Tomorrow's classes (<span data-dashboard-tomorrow-label>Tomorrow</span>) must be confirmed by <strong>9:00 PM</strong> today.
+              <strong>Confirmation cutoff (BR-01):</strong>
+              Classes for <span data-dashboard-tomorrow-label>the next teaching day</span> must be confirmed by <strong>9:00 PM BST</strong>.
             </span>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
@@ -74,40 +75,34 @@
           </div>
         </div>
 
-        <!-- Dynamic Summary Cards -->
-        <div class="summary-grid">
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Classes tomorrow</span>
-              <span class="summary-icon">≡</span>
-            </div>
-            <div class="summary-value" data-dash-tomorrow-count>0</div>
-            <div class="summary-meta" data-dash-tomorrow-meta>Scheduled</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Pending confirmations</span>
-              <span class="summary-icon">!</span>
-            </div>
-            <div class="summary-value" data-dash-pending-count>0</div>
-            <div class="summary-meta warning" data-dash-pending-meta>Cutoff 9:00 PM</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Confirmed classes</span>
-              <span class="summary-icon">✓</span>
-            </div>
-            <div class="summary-value" data-dash-confirmed-count>0</div>
-            <div class="summary-meta positive">Taking place</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Released slots available</span>
-              <span class="summary-icon">◇</span>
-            </div>
-            <div class="summary-value" data-dash-released-count>0</div>
-            <div class="summary-meta info">Available for extra classes</div>
-          </article>
+        <!-- Calm completion banner shown only when all pending confirmations are complete -->
+        <div class="cs-calm-banner" data-dashboard-all-confirmed hidden>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M6.8 10.2l2.1 2.1 4.3-4.6"/></svg>
+          <span>All scheduled classes for the next teaching day are confirmed or resolved.</span>
+        </div>
+
+        <!-- Compact Flat Metric Strip -->
+        <div class="cs-metric-strip" role="region" aria-label="Teaching summary">
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Classes tomorrow</span>
+            <div class="cs-metric-value" data-dash-tomorrow-count>00</div>
+            <div class="cs-metric-meta" data-dash-tomorrow-meta>Scheduled</div>
+          </div>
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Pending confirmations</span>
+            <div class="cs-metric-value warning" data-dash-pending-count>00</div>
+            <div class="cs-metric-meta" data-dash-pending-meta>Cutoff 9:00 PM</div>
+          </div>
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Confirmed classes</span>
+            <div class="cs-metric-value positive" data-dash-confirmed-count>00</div>
+            <div class="cs-metric-meta">Taking place</div>
+          </div>
+          <div class="cs-metric-cell">
+            <span class="cs-metric-label">Released slots open</span>
+            <div class="cs-metric-value info" data-dash-released-count>00</div>
+            <div class="cs-metric-meta">Available for makeup</div>
+          </div>
         </div>
 
         <!-- Tomorrow's Classes Table -->

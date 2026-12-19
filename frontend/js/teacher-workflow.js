@@ -143,6 +143,9 @@ async function initConfirmationsView() {
     if (countConfirmedEl) countConfirmedEl.textContent = String(confirmed).padStart(2, "0");
     if (countDeclinedEl) countDeclinedEl.textContent = String(declined).padStart(2, "0");
 
+    const allDoneBanner = document.querySelector("[data-confirmations-all-done]");
+    if (allDoneBanner) allDoneBanner.hidden = !(total > 0 && pending === 0);
+
     if (!classesList.length) {
       container.innerHTML = `<tr><td colspan="6"><div class="empty-state" style="padding:24px; text-align:center; color:var(--color-text-muted);">No classes scheduled for next teaching day (${nextTeachingDayName}, ${nextTeachingDate}).</div></td></tr>`;
       return;
@@ -153,10 +156,7 @@ async function initConfirmationsView() {
       const isPastDeadline = entry.isPastDeadline ?? isDeadlinePassed;
       const canAct = status === "Pending" && !isPastDeadline;
 
-      let badgeClass = "warning";
-      if (status === "Confirmed") badgeClass = "success";
-      else if (status === "Declined") badgeClass = "danger";
-      else if (status === "Released" || status === "AutoReleased") badgeClass = "info";
+      const statusBadgeHtml = renderStateBadge(entry);
 
       let actionCell = "";
       if (canAct) {
@@ -180,7 +180,8 @@ async function initConfirmationsView() {
         actionCell = `<span class="text-muted" style="font-size:11px;">${reason}</span>`;
       }
 
-      const displayTime = escapeHtml(entry.slotLabel || entry.formattedTime || (entry.startTime && entry.endTime ? `${entry.startTime} - ${entry.endTime}` : ""));
+      const shortTime = (t) => (t ? String(t).slice(0, 5) : "");
+      const displayTime = escapeHtml(entry.slotLabel || entry.formattedTime || (entry.startTime && entry.endTime ? `${shortTime(entry.startTime)} - ${shortTime(entry.endTime)}` : ""));
       const displayDate = escapeHtml(entry.classDate || nextTeachingDate);
       const displayDay = escapeHtml(entry.dayName || nextTeachingDayName);
 
@@ -192,8 +193,8 @@ async function initConfirmationsView() {
           </td>
           <td>${displayDate}<br><small class="text-muted">${displayDay}</small></td>
           <td class="schedule-time">${displayTime}</td>
-          <td><strong>${escapeHtml(entry.building)} ${escapeHtml(entry.roomNumber)}</strong></td>
-          <td><span class="status-badge ${badgeClass}">${escapeHtml(status)}</span></td>
+          <td><strong class="schedule-time">${escapeHtml(entry.building)} ${escapeHtml(entry.roomNumber)}</strong></td>
+          <td>${statusBadgeHtml}</td>
           <td style="text-align: right">${actionCell}</td>
         </tr>
       `;
@@ -284,6 +285,65 @@ function openDeclineModal(scheduleId, classDate) {
 // ============================================================================
 // 3. RELEASED SLOTS & RESERVATION PAGE (reservations.html)
 // ============================================================================
+
+// ----------------------------------------------------------------------------
+// 7-State Timetable Visual Vocabulary (Colour + Border + Inline SVG + Text)
+// ----------------------------------------------------------------------------
+const TIMETABLE_STATES = {
+  scheduled: { key: "scheduled", label: "Scheduled", css: "tt-state-scheduled" },
+  pending: { key: "pending", label: "Pending", css: "tt-state-pending" },
+  confirmed: { key: "confirmed", label: "Confirmed", css: "tt-state-confirmed" },
+  declined: { key: "declined", label: "Declined", css: "tt-state-declined" },
+  released: { key: "released", label: "Auto-Released", css: "tt-state-released" },
+  reserved: { key: "reserved", label: "Reserved", css: "tt-state-reserved" },
+  makeup: { key: "makeup", label: "Makeup Class", css: "tt-state-makeup" }
+};
+
+function getTimetableStateIcon(key) {
+  const attrs = 'viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const icons = {
+    scheduled: '<rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.5h11"/>',
+    pending: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.2"/>',
+    confirmed: '<circle cx="8" cy="8" r="5.5"/><path d="M5.5 8.1l1.7 1.7 3.3-3.5"/>',
+    declined: '<circle cx="8" cy="8" r="5.5"/><path d="M6 6l4 4M10 6l-4 4"/>',
+    released: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.6-1.3"/>',
+    reserved: '<path d="M4.5 2.5h7a1 1 0 0 1 1 1v10L8 10.7l-4.5 2.8v-10a1 1 0 0 1 1-1z"/>',
+    makeup: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/><path d="M8 5.2v5.6M5.2 8h5.6"/>'
+  };
+  return `<svg ${attrs}>${icons[key] || icons.scheduled}</svg>`;
+}
+
+function resolveTimetableState(entry) {
+  if (!entry) return TIMETABLE_STATES.scheduled;
+  const raw = String(entry.confirmationStatus || entry.status || "").trim();
+  const remarks = String(entry.remarks || "").toLowerCase();
+  if (entry.isExtra || remarks.includes("makeup") || remarks.includes("extra class")) {
+    return raw === "Reserved" && !remarks.includes("makeup") ? TIMETABLE_STATES.reserved : TIMETABLE_STATES.makeup;
+  }
+  switch (raw) {
+    case "Confirmed": return TIMETABLE_STATES.confirmed;
+    case "Pending": return TIMETABLE_STATES.pending;
+    case "Declined": return TIMETABLE_STATES.declined;
+    case "AutoReleased":
+    case "Released": return TIMETABLE_STATES.released;
+    case "Reserved": return TIMETABLE_STATES.reserved;
+    case "Makeup":
+    case "Makeup Class": return TIMETABLE_STATES.makeup;
+    default: return TIMETABLE_STATES.scheduled;
+  }
+}
+
+function renderStateBadge(entry) {
+  const st = resolveTimetableState(entry);
+  return `<span class="tt-state-badge ${st.css}">${getTimetableStateIcon(st.key)}<span>${escapeHtml(st.label)}</span></span>`;
+}
+
+function renderTimetableLegend(container) {
+  if (!container) return;
+  container.innerHTML = Object.values(TIMETABLE_STATES).map(st =>
+    `<span class="tt-legend-item ${st.css}">${getTimetableStateIcon(st.key)}<span>${escapeHtml(st.label)}</span></span>`
+  ).join("");
+}
 
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -735,8 +795,7 @@ async function initTeacherDashboardView() {
 
     const greetingEl = document.querySelector("[data-greeting-name]");
     if (greetingEl) {
-      const parts = (data.fullName || "").split(" ");
-      greetingEl.textContent = parts.length > 1 ? parts[1] : (data.fullName || "Teacher");
+      greetingEl.textContent = data.fullName || "Faculty Member";
     }
 
     const tomorrowLabel = document.querySelector("[data-dashboard-tomorrow-label]");
@@ -749,6 +808,9 @@ async function initTeacherDashboardView() {
     const pending = data.pendingConfirmationsCount || 0;
     const confirmed = data.confirmedClassesCount || 0;
     const released = data.availableReleasedSlotsCount || 0;
+
+    const allConfirmedBanner = document.querySelector("[data-dashboard-all-confirmed]");
+    if (allConfirmedBanner) allConfirmedBanner.hidden = !(total > 0 && pending === 0);
 
     const totalEl = document.querySelector("[data-dash-tomorrow-count]");
     const pendingEl = document.querySelector("[data-dash-pending-count]");
@@ -771,21 +833,26 @@ async function initTeacherDashboardView() {
     }
 
     container.innerHTML = tomorrowClasses.map(entry => {
-      let badgeClass = entry.status === "Confirmed" ? "success" : entry.status === "Declined" ? "danger" : entry.status === "Released" ? "info" : "warning";
+      const badgeHtml = renderStateBadge(entry);
       let actionBtn = "";
 
       if (entry.status === "Pending") {
-        actionBtn = `<button class="button" data-dash-confirm="${entry.scheduleId}" data-date="${data.nextTeachingDayDate}">Confirm</button>`;
+        actionBtn = `
+          <div style="display:flex; justify-content:flex-end; gap:6px;">
+            <button class="button" data-dash-confirm="${entry.scheduleId}" data-date="${data.nextTeachingDayDate}">Confirm</button>
+            <button class="button secondary-button" data-dash-decline="${entry.scheduleId}" data-date="${data.nextTeachingDayDate}">Decline</button>
+          </div>
+        `;
       } else {
-        actionBtn = `<span class="text-muted" style="font-size:11px;">${entry.status}</span>`;
+        actionBtn = `<span class="text-muted" style="font-size:11px;">${escapeHtml(entry.status)}</span>`;
       }
 
       return `
         <tr>
-          <td class="schedule-time">${entry.slotLabel || entry.formattedTime || `${entry.startTime} - ${entry.endTime}`}</td>
-          <td><strong>${entry.courseTitle}</strong><span class="course-code">${entry.courseCode} · Section ${entry.sectionName}</span></td>
-          <td>${entry.building} ${entry.roomNumber}</td>
-          <td><span class="status-badge ${badgeClass}">${entry.status}</span></td>
+          <td class="schedule-time">${escapeHtml(entry.slotLabel || entry.formattedTime || `${String(entry.startTime || "").slice(0, 5)} - ${String(entry.endTime || "").slice(0, 5)}`)}</td>
+          <td><strong>${escapeHtml(entry.courseTitle)}</strong><span class="course-code">${escapeHtml(entry.courseCode)} · Section ${escapeHtml(entry.sectionName)}</span></td>
+          <td>${escapeHtml(entry.building)} ${escapeHtml(entry.roomNumber)}</td>
+          <td>${badgeHtml}</td>
           <td style="text-align: right">${actionBtn}</td>
         </tr>
       `;
@@ -805,12 +872,18 @@ async function initTeacherDashboardView() {
         } catch (err) {
           notify(err.message || "Could not confirm class.", true);
           if (err.status === 409 || err.status === 400) {
-            await initConfirmationsView();
+            await initTeacherDashboardView();
             return;
           }
           btn.disabled = false;
           btn.textContent = "Confirm";
         }
+      });
+    });
+
+    container.querySelectorAll("[data-dash-decline]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        openDeclineModal(btn.dataset.dashDecline, btn.dataset.date);
       });
     });
   } catch (err) {
@@ -824,12 +897,39 @@ async function initTeacherDashboardView() {
 
 async function initTeacherScheduleView() {
   const container = document.querySelector("[data-teacher-schedule-body]");
-  if (!container) return;
+  const gridContainer = document.querySelector("[data-teacher-timetable-grid]");
+  const agendaContainer = document.querySelector("[data-teacher-timetable-agenda]");
+  const legendContainer = document.querySelector("[data-timetable-legend]");
+  const listWrap = document.querySelector("[data-teacher-schedule-list]");
+  const viewToggle = document.querySelector("[data-schedule-view-toggle]");
+  if (!container && !gridContainer) return;
+
+  renderTimetableLegend(legendContainer);
 
   const filterSelect = document.querySelector("[data-schedule-day-filter]");
   const selectedDay = filterSelect ? filterSelect.value : "all";
+  const teachingDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"];
 
-  container.innerHTML = `<tr><td colspan="7"><div style="padding:24px; text-align:center;"><div class="spinner" style="margin:0 auto 8px;"></div><p style="color:var(--color-text-muted); font-size:13px;">Loading teaching schedule routine...</p></div></td></tr>`;
+  if (container) {
+    container.innerHTML = `<tr><td colspan="7"><div style="padding:24px; text-align:center;"><div class="spinner" style="margin:0 auto 8px;"></div><p style="color:var(--cs-ink-muted); font-size:13px;">Loading teaching schedule routine...</p></div></td></tr>`;
+  }
+
+  // Bind desktop view mode toggle (Weekly grid vs Table list)
+  if (viewToggle && !viewToggle.dataset.bound) {
+    viewToggle.dataset.bound = "true";
+    viewToggle.querySelectorAll("[data-view-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.viewMode;
+        viewToggle.querySelectorAll("[data-view-mode]").forEach(b => {
+          const active = b.dataset.viewMode === mode;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        if (gridContainer) gridContainer.classList.toggle("tt-hidden", mode !== "grid");
+        if (listWrap) listWrap.classList.toggle("tt-hidden", mode !== "list");
+      });
+    });
+  }
 
   try {
     const res = await window.TeacherApi.getMySchedule(selectedDay);
@@ -841,47 +941,123 @@ async function initTeacherScheduleView() {
     const releasedCountEl = document.querySelector("[data-schedule-released-count]");
     const reservedCountEl = document.querySelector("[data-schedule-reserved-count]");
 
-    if (assignedCountEl) assignedCountEl.textContent = String(summary.assignedCount || allEntries.length).padStart(2, "0");
-    if (confirmedCountEl) confirmedCountEl.textContent = String(summary.confirmedCount || allEntries.filter(e => e.status === "Confirmed").length).padStart(2, "0");
-    if (releasedCountEl) releasedCountEl.textContent = String(summary.releasedCount || allEntries.filter(e => e.status === "Declined" || e.status === "Released").length).padStart(2, "0");
-    if (reservedCountEl) reservedCountEl.textContent = String(summary.reservedCount || allEntries.filter(e => e.isExtra).length).padStart(2, "0");
+    if (assignedCountEl) assignedCountEl.textContent = String(summary.assignedCount ?? allEntries.length).padStart(2, "0");
+    if (confirmedCountEl) confirmedCountEl.textContent = String(summary.confirmedCount ?? allEntries.filter(e => e.status === "Confirmed").length).padStart(2, "0");
+    if (releasedCountEl) releasedCountEl.textContent = String(summary.releasedCount ?? allEntries.filter(e => e.status === "Declined" || e.status === "Released" || e.status === "AutoReleased").length).padStart(2, "0");
+    if (reservedCountEl) reservedCountEl.textContent = String(summary.reservedCount ?? allEntries.filter(e => e.isExtra).length).padStart(2, "0");
 
-    if (!allEntries.length) {
-      container.innerHTML = `<tr><td colspan="7"><div style="padding:20px; text-align:center; color:var(--color-text-muted);">No schedule entries for the selected filter.</div></td></tr>`;
-      return;
+    // 1. Render Table List View
+    if (container) {
+      if (!allEntries.length) {
+        container.innerHTML = `<tr><td colspan="7"><div style="padding:20px; text-align:center; color:var(--cs-ink-muted);">No schedule entries for the selected filter.</div></td></tr>`;
+      } else {
+        const dayOrder = { Sunday: 1, Monday: 2, Tuesday: 3, Wednesday: 4, Thursday: 5, Friday: 6, Saturday: 7 };
+        const sorted = [...allEntries].sort((a, b) => (dayOrder[a.day] || 99) - (dayOrder[b.day] || 99) || String(a.time || "").localeCompare(String(b.time || "")));
+        container.innerHTML = sorted.map(e => `
+          <tr>
+            <td><strong>${escapeHtml(e.day)}</strong></td>
+            <td class="schedule-time">${escapeHtml(e.time)}</td>
+            <td><strong>${escapeHtml(e.courseId)}</strong><span class="course-code">${escapeHtml(e.courseName)}</span></td>
+            <td><strong>${escapeHtml(e.room)}</strong></td>
+            <td>${escapeHtml(e.semester ? `Batch/Sec ${e.semester}` : "—")}</td>
+            <td>${renderStateBadge(e)}</td>
+            <td style="text-align:right; font-size:11px;" class="text-muted">${escapeHtml(e.remarks || "")}</td>
+          </tr>
+        `).join("");
+      }
     }
 
-    const dayOrder = { "Sunday": 1, "Monday": 2, "Tuesday": 3, "Wednesday": 4, "Thursday": 5, "Friday": 6, "Saturday": 7 };
-    allEntries.sort((a, b) => (dayOrder[a.day] || 99) - (dayOrder[b.day] || 99));
+    // 2. Render Desktop 5-Day × Period Weekly Grid (derived strictly from returned records)
+    if (gridContainer) {
+      const uniquePeriods = [...new Set(allEntries.map(e => e.time).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b)));
+      const visibleDays = selectedDay && selectedDay !== "all" ? [selectedDay] : teachingDays;
 
-    container.innerHTML = allEntries.map(e => {
-      let badge = `<span class="status-badge warning">Pending</span>`;
-      if (e.status === "Confirmed") {
-        badge = `<span class="status-badge success">Confirmed</span>`;
-      } else if (e.status === "Declined" || e.status === "Released" || e.status === "AutoReleased") {
-        badge = `<span class="status-badge danger">${e.status}</span>`;
-      } else if (e.status === "Reserved") {
-        badge = `<span class="status-badge success">Reserved</span>`;
+      if (!uniquePeriods.length) {
+        gridContainer.innerHTML = `<div class="tt-agenda-empty" style="margin:12px;">No schedule entries found for the selected filter.</div>`;
+      } else {
+        const headerCells = `<th>Period</th>${visibleDays.map(d => `<th scope="col">${escapeHtml(d)}</th>`).join("")}`;
+        const bodyRows = uniquePeriods.map(period => {
+          const cells = visibleDays.map(day => {
+            const matching = allEntries.filter(e => e.day === day && e.time === period);
+            if (!matching.length) {
+              return `<td><div class="tt-period-empty">—</div></td>`;
+            }
+            const blocks = matching.map(e => {
+              const st = resolveTimetableState(e);
+              return `
+                <article class="tt-block ${st.css}">
+                  <div class="tt-block-top">
+                    <span class="tt-block-code">${escapeHtml(e.courseId || "")}</span>
+                    <span class="tt-block-state">${getTimetableStateIcon(st.key)}<span>${escapeHtml(st.label)}</span></span>
+                  </div>
+                  <div class="tt-block-title" title="${escapeHtml(e.courseName || "")}">${escapeHtml(e.courseName || "")}</div>
+                  <div class="tt-block-meta">${escapeHtml(e.room || "TBD")}${e.semester ? ` · ${escapeHtml(e.semester)}` : ""}</div>
+                </article>
+              `;
+            }).join("");
+            return `<td>${blocks}</td>`;
+          }).join("");
+          return `<tr><th scope="row" class="tt-period-cell">${escapeHtml(period)}</th>${cells}</tr>`;
+        }).join("");
+
+        gridContainer.innerHTML = `<table class="tt-desktop-grid"><thead><tr>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
       }
+    }
 
-      return `
-        <tr>
-          <td><strong>${e.day}</strong></td>
-          <td class="schedule-time">${e.time}</td>
-          <td><strong>${e.courseId}</strong><span class="course-code">${e.courseName}</span></td>
-          <td><strong>${e.room}</strong></td>
-          <td>Semester ${e.semester}</td>
-          <td>${badge}</td>
-          <td style="text-align: right; font-size:11px;" class="text-muted">${e.remarks || ""}</td>
-        </tr>
-      `;
-    }).join("");
+    // 3. Render Mobile Day-Agenda with client-side Sun–Thu tabs
+    if (agendaContainer) {
+      let activeAgendaDay = selectedDay && selectedDay !== "all"
+        ? selectedDay
+        : (teachingDays.find(d => allEntries.some(e => e.day === d)) || teachingDays[0]);
+
+      const renderAgenda = (day) => {
+        activeAgendaDay = day;
+        const dayEntries = allEntries
+          .filter(e => e.day === day)
+          .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+
+        const tabsHtml = teachingDays.map(d => {
+          const short = d.slice(0, 3);
+          const isSelected = d === activeAgendaDay;
+          return `<button type="button" class="tt-day-tab${isSelected ? " is-active" : ""}" role="tab" aria-selected="${isSelected}" data-agenda-day="${d}">${short}</button>`;
+        }).join("");
+
+        const listHtml = dayEntries.length
+          ? dayEntries.map(e => {
+              const st = resolveTimetableState(e);
+              return `
+                <article class="tt-agenda-row ${st.css}">
+                  <div class="tt-agenda-time">${escapeHtml(e.time || "")}</div>
+                  <div class="tt-agenda-body">
+                    <div class="tt-block-top">
+                      <span class="tt-block-code">${escapeHtml(e.courseId || "")}</span>
+                      <span class="tt-state-badge ${st.css}">${getTimetableStateIcon(st.key)}<span>${escapeHtml(st.label)}</span></span>
+                    </div>
+                    <div class="tt-agenda-title">${escapeHtml(e.courseName || "")}</div>
+                    <div class="tt-agenda-meta">${escapeHtml(e.room || "TBD")}${e.semester ? ` · ${escapeHtml(e.semester)}` : ""}${e.remarks ? ` · ${escapeHtml(e.remarks)}` : ""}</div>
+                  </div>
+                </article>
+              `;
+            }).join("")
+          : `<div class="tt-agenda-empty">No classes scheduled on ${escapeHtml(activeAgendaDay)}.</div>`;
+
+        agendaContainer.innerHTML = `<div class="tt-day-tabs" role="tablist" aria-label="Select teaching day">${tabsHtml}</div><div class="tt-agenda-list">${listHtml}</div>`;
+        agendaContainer.querySelectorAll("[data-agenda-day]").forEach(btn => {
+          btn.addEventListener("click", () => renderAgenda(btn.dataset.agendaDay));
+        });
+      };
+
+      renderAgenda(activeAgendaDay);
+    }
 
     if (filterSelect) {
       filterSelect.onchange = () => initTeacherScheduleView();
     }
   } catch (err) {
-    container.innerHTML = `<tr><td colspan="7"><div style="padding:20px; text-align:center; color:var(--color-danger);">Error loading routine: ${err.message}</div></td></tr>`;
+    const errHtml = `<div class="empty-state" style="padding:20px; text-align:center; color:var(--cs-danger);">Error loading routine: ${escapeHtml(err.message)}</div>`;
+    if (container) container.innerHTML = `<tr><td colspan="7">${errHtml}</td></tr>`;
+    if (gridContainer) gridContainer.innerHTML = errHtml;
+    if (agendaContainer) agendaContainer.innerHTML = errHtml;
   }
 }
 

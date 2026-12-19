@@ -8,34 +8,40 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
   <main class="page-shell">
     <div class="page-header dashboard-intro">
       <div>
-        <p class="eyebrow">Governance &amp; Accountability</p>
+        <p class="eyebrow">Governance &amp; accountability</p>
         <h1>Audit log</h1>
         <p>Trace schedule confirmations, cancellations, notices, and reservations in real time (BR-15).</p>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <input class="search-box" type="search" placeholder="Search audit trail..." data-table-search style="width:200px; padding:7px 12px; font-size:12px; border-radius:8px; border:1px solid var(--color-border);">
-        <select class="form-select" data-audit-filter style="padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 8px; font-weight: 500; font-size:12px;">
-          <option value="All">All Categories</option>
-          <option value="Schedule">Schedule Actions</option>
-          <option value="Reservation">Reservations (FCFS)</option>
-          <option value="Notice">Notices</option>
-          <option value="Assignment">Assignments &amp; Extensions</option>
-          <option value="Resource">Course Resources</option>
-          <option value="System">System &amp; 9 PM Cutoff</option>
-          <option value="User/Admin">User &amp; Admin</option>
-        </select>
+      <div class="quick-actions">
         <a class="button secondary-button" href="dashboard.html">Back to dashboard</a>
       </div>
     </div>
+
     <section class="dashboard-card">
       <div class="card-header">
-        <h2>Recorded events</h2>
-        <span class="status-badge info">Retention: Permanent (Audit Log)</span>
+        <div>
+          <h2>Recorded events</h2>
+          <p>Retention: Permanent (Audit Log)</p>
+        </div>
+        <div class="cs-admin-toolbar">
+          <input class="cs-admin-search" type="search" placeholder="Search audit trail..." aria-label="Search audit trail" data-table-search>
+          <select data-audit-filter aria-label="Filter audit events by category">
+            <option value="All">All Categories</option>
+            <option value="Schedule">Schedule Actions</option>
+            <option value="Reservation">Reservations (FCFS)</option>
+            <option value="Notice">Notices</option>
+            <option value="Assignment">Assignments &amp; Extensions</option>
+            <option value="Resource">Course Resources</option>
+            <option value="System">System &amp; 9 PM Cutoff</option>
+            <option value="User/Admin">User &amp; Admin</option>
+          </select>
+        </div>
       </div>
       <div class="table-wrap">
         <table class="data-table">
@@ -53,6 +59,7 @@
       </div>
     </section>
   </main>
+
   <script src="../js/config.js"></script>
   <script src="../js/api-client.js"></script>
   <script src="../js/auth.js"></script>
@@ -62,4 +69,3 @@
   <div data-admin-view="audit"></div>
 </body>
 </html>
-

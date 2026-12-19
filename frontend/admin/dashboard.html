@@ -1,189 +1,337 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin dashboard | Campus Sync</title><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/global.css"><link rel="stylesheet" href="../css/layout.css"><link rel="stylesheet" href="../css/components.css"></head>
-<body><header class="topbar"><div class="topbar-inner"><button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button><a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a><div class="topbar-actions"><button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button><div class="profile-menu"><span class="profile-avatar" data-user-avatar>AD</span><span class="profile-info"><strong class="profile-name" data-user-name>Administrator</strong><span class="profile-role" data-user-role>Department Administrator</span></span></div></div></div></header><div class="app-layout"><aside class="sidebar"><div class="sidebar-section"><p class="sidebar-label">Workspace</p><nav class="sidebar-nav"><a class="sidebar-link active" href="dashboard.html"><i>◼</i><span>Overview</span></a><a class="sidebar-link" href="users.html"><i>◌</i><span>Users</span></a><a class="sidebar-link" href="courses.html"><i>▦</i><span>Courses</span></a><a class="sidebar-link" href="rooms.html"><i>□</i><span>Rooms &amp; labs</span></a><a class="sidebar-link" href="schedules.html"><i>≡</i><span>Schedules</span></a><a class="sidebar-link" href="reservations.html"><i>◇</i><span>Reservations</span></a></nav></div><div class="sidebar-section sidebar-footer"><nav class="sidebar-nav"><a class="sidebar-link" href="notices.html"><i>!</i><span>Notices</span></a><a class="sidebar-link" href="audit-log.html"><i>◷</i><span>Audit log</span></a></nav></div></aside><main class="main-content"><div class="content-container"><div class="page-header dashboard-intro"><div><p class="eyebrow">Department operations</p><h1 id="admin-welcome-heading">Department overview</h1><p>Here is what needs your attention across CSE today.</p></div><div class="quick-actions"><a class="button secondary-button" href="schedules.html">View schedule</a><a class="button" href="users.html">Manage users</a></div></div><div class="summary-grid">
-  <article class="summary-card">
-    <div class="summary-card-top"><span class="summary-label">Total users</span><span class="summary-icon">◌</span></div>
-    <div class="summary-value" id="kpi-total-users">&mdash;</div>
-    <div class="summary-meta positive" id="kpi-faculty-meta">Loading directory...</div>
-  </article>
-  <article class="summary-card">
-    <div class="summary-card-top"><span class="summary-label">Active courses</span><span class="summary-icon">▦</span></div>
-    <div class="summary-value" id="kpi-active-courses">&mdash;</div>
-    <div class="summary-meta" id="kpi-courses-meta">Loading semester...</div>
-  </article>
-  <article class="summary-card">
-    <div class="summary-card-top"><span class="summary-label">Today's classes</span><span class="summary-icon">📅</span></div>
-    <div class="summary-value" id="kpi-today-classes">0</div>
-    <div class="summary-meta positive" id="kpi-confirmed-meta">0 Confirmed</div>
-  </article>
-  <article class="summary-card">
-    <div class="summary-card-top"><span class="summary-label">Released / Reservations</span><span class="summary-icon">◇</span></div>
-    <div class="summary-value" id="kpi-released-slots">0</div>
-    <div class="summary-meta warning" id="kpi-reservations-meta">0 Active reservations</div>
-  </article>
-</div>
-<div class="dashboard-grid">
-  <section class="dashboard-card">
-    <div class="card-header">
-      <div><h2>Today's schedule &amp; confirmations</h2><p id="admin-today-date">Dynamic PSTU Routine Status</p></div>
-      <a class="row-action" href="schedules.html">View all &rarr;</a>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin dashboard | Campus Sync</title>
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/timetable.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Department operations</p>
+        <h1 id="admin-welcome-heading">Department overview</h1>
+        <p id="admin-context-subtitle">Loading active semester context...</p>
+      </div>
+      <div class="quick-actions">
+        <a class="button secondary-button" href="schedules.html">View schedule</a>
+        <a class="button" href="users.html">Manage users</a>
+      </div>
     </div>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead><tr><th>Time</th><th>Course</th><th>Room</th><th>Teacher</th><th>Status</th></tr></thead>
-        <tbody id="admin-today-schedule-body">
-          <!-- Populated from CampusSyncEngine -->
-        </tbody>
-      </table>
-    </div>
-  </section>
-  <section class="dashboard-card">
-    <div class="card-header">
-      <div><h2>Recent audit activity</h2><p>Latest changes across the platform (BR-15)</p></div>
-      <a class="row-action" href="audit-log.html">View all &rarr;</a>
-    </div>
-    <ul class="activity-list" id="admin-recent-activity">
-      <!-- Populated from CampusSyncEngine -->
-    </ul>
-  </section>
-</div>
-</div>
-</main>
-</div>
-<script src="../js/config.js"></script>
-<script src="../js/api-client.js"></script>
-<script src="../js/auth.js"></script>
-<script src="../js/admin-api.js"></script>
-<script src="../js/dashboard.js"></script>
-<script>
-  document.addEventListener("DOMContentLoaded", async () => {
-    // 1. Guard page with Administrator authorization
-    if (window.Auth) {
-      const authorized = await window.Auth.requireRole("Administrator");
-      if (!authorized) return;
-    }
 
-    async function loadAdminDashboard() {
-      const elUsers = document.getElementById("kpi-total-users");
-      const elFacultyMeta = document.getElementById("kpi-faculty-meta");
-      const elCourses = document.getElementById("kpi-active-courses");
-      const elCoursesMeta = document.getElementById("kpi-courses-meta");
-      const elTodayClasses = document.getElementById("kpi-today-classes");
-      const elConfirmedMeta = document.getElementById("kpi-confirmed-meta");
-      const elReleased = document.getElementById("kpi-released-slots");
-      const elResMeta = document.getElementById("kpi-reservations-meta");
-      const elDate = document.getElementById("admin-today-date");
-      const tbody = document.getElementById("admin-today-schedule-body");
-      const activityList = document.getElementById("admin-recent-activity");
+    <!-- Compact Operational Attention Strip (shown only when real counts > 0) -->
+    <div class="cs-admin-ops-strip" id="admin-ops-strip" hidden role="status">
+      <span id="admin-ops-summary"></span>
+      <div class="cs-admin-ops-links">
+        <a class="row-action" href="schedules.html">Review schedules &rarr;</a>
+        <a class="row-action" href="reservations.html">View reservations &rarr;</a>
+      </div>
+    </div>
 
-      // Set initial loading state
-      if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--color-text-secondary);"><div class="spinner-border spinner-border-sm text-primary" role="status" style="margin-right:8px;"></div> Loading today\'s schedule...</td></tr>';
+    <!-- Operational Overview Metric Strip -->
+    <section class="cs-metric-strip" aria-label="Department operational metrics">
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Total users</span>
+        <div class="cs-metric-value" id="kpi-total-users">&mdash;</div>
+        <div class="cs-metric-meta" id="kpi-faculty-meta">Loading directory...</div>
+      </div>
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Active courses</span>
+        <div class="cs-metric-value" id="kpi-active-courses">&mdash;</div>
+        <div class="cs-metric-meta" id="kpi-courses-meta">Loading semester...</div>
+      </div>
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Today's classes</span>
+        <div class="cs-metric-value" id="kpi-today-classes">0</div>
+        <div class="cs-metric-meta" id="kpi-confirmed-meta">0 Confirmed</div>
+      </div>
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Released / Reservations</span>
+        <div class="cs-metric-value" id="kpi-released-slots">0</div>
+        <div class="cs-metric-meta" id="kpi-reservations-meta">0 Active reservations</div>
+      </div>
+    </section>
+
+    <div class="cs-admin-two-col">
+      <section class="dashboard-card">
+        <div class="card-header">
+          <div>
+            <h2>Today's schedule &amp; confirmations</h2>
+            <p id="admin-today-date">Dynamic PSTU Routine Status</p>
+          </div>
+          <a class="row-action" href="schedules.html">View all &rarr;</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table cs-admin-today-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Course</th>
+                <th>Room</th>
+                <th>Teacher</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-today-schedule-body">
+              <tr><td colspan="5" class="cs-admin-empty">Loading today's schedule...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="dashboard-card">
+        <div class="card-header">
+          <div>
+            <h2>Recent audit activity</h2>
+            <p>Latest changes across the platform (BR-15)</p>
+          </div>
+          <a class="row-action" href="audit-log.html">View all &rarr;</a>
+        </div>
+        <ul class="activity-list" id="admin-recent-activity">
+          <li class="cs-admin-empty">Loading recent activity...</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api-client.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/admin-api.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (window.Auth) {
+        const authorized = await window.Auth.requireRole("Administrator");
+        if (!authorized) return;
       }
-      if (activityList) {
-        activityList.innerHTML = '<li class="activity-item" style="color:var(--color-text-secondary); padding:12px 0;">Loading recent activity...</li>';
+
+      const AUDIT_ICONS = {
+        schedule: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M5.5 2v2M10.5 2v2M2.5 6.5h11"/></svg>',
+        reservation: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5 13 8l-5 5.5L3 8l5-5.5Z"/></svg>',
+        notice: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5V6.5l8-3v9l-8-3Z"/><path d="M5.5 10.5 6 13h2l-.5-2"/></svg>',
+        system: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m5.5 8.2 1.7 1.7 3.3-3.4"/></svg>'
+      };
+
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
       }
 
-      try {
-        if (!window.AdminApi) throw new Error("AdminApi not loaded.");
-        const [metrics, authUser] = await Promise.all([
-          window.AdminApi.getDashboard(),
-          window.Auth ? window.Auth.getCurrentUser().catch(() => null) : Promise.resolve(null)
-        ]);
+      function getDhakaGreeting() {
+        try {
+          const hourStr = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Dhaka",
+            hour: "numeric",
+            hour12: false
+          }).format(new Date());
+          const hour = parseInt(hourStr, 10) % 24;
+          if (hour < 12) return "Good morning";
+          if (hour < 17) return "Good afternoon";
+          return "Good evening";
+        } catch {
+          return "Department overview";
+        }
+      }
 
-        const welcomeEl = document.getElementById("admin-welcome-heading");
-        if (welcomeEl && authUser?.fullName) {
-          welcomeEl.textContent = `Good morning, ${authUser.fullName.split(" ")[0]}`;
+      function getDhakaDayOfWeek() {
+        try {
+          const weekday = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Dhaka",
+            weekday: "long"
+          }).format(new Date());
+          const map = { Sunday: 1, Monday: 2, Tuesday: 3, Wednesday: 4, Thursday: 5, Friday: 6, Saturday: 7 };
+          return map[weekday] || (new Date().getDay() + 1);
+        } catch {
+          return new Date().getDay() + 1;
+        }
+      }
+
+      async function loadAdminDashboard() {
+        const elUsers = document.getElementById("kpi-total-users");
+        const elFacultyMeta = document.getElementById("kpi-faculty-meta");
+        const elCourses = document.getElementById("kpi-active-courses");
+        const elCoursesMeta = document.getElementById("kpi-courses-meta");
+        const elTodayClasses = document.getElementById("kpi-today-classes");
+        const elConfirmedMeta = document.getElementById("kpi-confirmed-meta");
+        const elReleased = document.getElementById("kpi-released-slots");
+        const elResMeta = document.getElementById("kpi-reservations-meta");
+        const elDate = document.getElementById("admin-today-date");
+        const elContext = document.getElementById("admin-context-subtitle");
+        const elOpsStrip = document.getElementById("admin-ops-strip");
+        const elOpsSummary = document.getElementById("admin-ops-summary");
+        const tbody = document.getElementById("admin-today-schedule-body");
+        const activityList = document.getElementById("admin-recent-activity");
+
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="5" class="cs-admin-empty">Loading today\'s schedule...</td></tr>';
+        }
+        if (activityList) {
+          activityList.innerHTML = '<li class="cs-admin-empty">Loading recent activity...</li>';
         }
 
-        if (elUsers) elUsers.textContent = metrics.totalUsers ?? 0;
-        if (elFacultyMeta) elFacultyMeta.textContent = `${metrics.totalTeachers ?? metrics.activeTeachers ?? 0} Faculty · ${metrics.totalStudents ?? metrics.activeStudents ?? 0} Students`;
-        if (elCourses) elCourses.textContent = metrics.activeCourses ?? metrics.totalCourses ?? 0;
-        if (elCoursesMeta) elCoursesMeta.textContent = `Across ${metrics.totalSections ?? 0} sections · ${metrics.activeSemesterTitle || 'No active semester'}`;
-        if (elTodayClasses) elTodayClasses.textContent = metrics.todayScheduledClassesCount ?? 0;
-        if (elConfirmedMeta) elConfirmedMeta.textContent = `${metrics.confirmedClassesCount ?? 0} Confirmed · ${metrics.pendingConfirmationsCount ?? 0} Pending`;
-        if (elReleased) elReleased.textContent = metrics.releasedSlotsCount ?? 0;
-        if (elResMeta) elResMeta.textContent = `${metrics.activeReservationsCount ?? 0} Active reservations`;
-
-        const todayStr = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" });
-        if (elDate) elDate.textContent = `${todayStr} · ${metrics.activeSemesterTitle || 'Active Semester'}`;
-
-        // Load today's schedule from real backend (SQL Server DayOfWeek: 1=Sunday..7=Saturday)
         try {
-          const dayOfWeek = new Date().getDay() + 1;
-          const schedules = await window.AdminApi.getSchedules(null, null, null, dayOfWeek);
-          const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-          if (tbody) {
-            if (!schedules || !schedules.length) {
-              tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--color-text-muted);">No classes scheduled for today.</td></tr>';
+          if (!window.AdminApi) throw new Error("AdminApi not loaded.");
+          const [metrics, authUser] = await Promise.all([
+            window.AdminApi.getDashboard(),
+            window.Auth ? window.Auth.getCurrentUser().catch(() => null) : Promise.resolve(null)
+          ]);
+
+          const welcomeEl = document.getElementById("admin-welcome-heading");
+          if (welcomeEl) {
+            const greeting = getDhakaGreeting();
+            const fullName = authUser?.fullName ? String(authUser.fullName).trim() : "";
+            if (greeting === "Department overview" || !fullName) {
+              welcomeEl.textContent = "Department overview";
             } else {
-              tbody.innerHTML = schedules.map(item => `
-                <tr>
-                  <td class="schedule-time">${esc(item.startTime)} - ${esc(item.endTime)}</td>
-                  <td><strong>${esc(item.courseTitle || item.courseCode)}</strong><span class="course-code">${esc(item.courseCode)} · Section ${esc(item.sectionName)}</span></td>
-                  <td>Room ${esc(item.roomNumber || '-')}</td>
-                  <td>${esc(item.teacherName || 'Faculty Member')}</td>
-                  <td><span class="status-badge ${item.status === 'Confirmed' ? 'success' : item.status === 'Released' ? 'danger' : item.status === 'Reserved' ? 'info' : 'warning'}">${esc(item.status || 'Scheduled')}</span></td>
-                </tr>
-              `).join('');
+              welcomeEl.textContent = `${greeting}, ${fullName}`;
             }
           }
-        } catch (schedErr) {
-          console.warn("Failed to load schedules for dashboard:", schedErr);
+
+          if (elContext) {
+            elContext.textContent = metrics.activeSemesterTitle
+              ? `Operational oversight for ${metrics.activeSemesterTitle}.`
+              : "Department-wide academic scheduling and governance overview.";
+          }
+
+          if (elUsers) elUsers.textContent = String(metrics.totalUsers ?? 0);
+          if (elFacultyMeta) elFacultyMeta.textContent = `${metrics.totalTeachers ?? metrics.activeTeachers ?? 0} Faculty · ${metrics.totalStudents ?? metrics.activeStudents ?? 0} Students`;
+          if (elCourses) elCourses.textContent = String(metrics.activeCourses ?? metrics.totalCourses ?? 0);
+          if (elCoursesMeta) elCoursesMeta.textContent = `Across ${metrics.totalSections ?? 0} sections · ${metrics.activeSemesterTitle || "No active semester"}`;
+          if (elTodayClasses) elTodayClasses.textContent = String(metrics.todayScheduledClassesCount ?? 0);
+          if (elConfirmedMeta) elConfirmedMeta.textContent = `${metrics.confirmedClassesCount ?? 0} Confirmed · ${metrics.pendingConfirmationsCount ?? 0} Pending`;
+          if (elReleased) elReleased.textContent = String(metrics.releasedSlotsCount ?? 0);
+          if (elResMeta) elResMeta.textContent = `${metrics.activeReservationsCount ?? 0} Active reservations`;
+
+          // Optional attention strip driven purely by real backend metrics
+          const pendingCount = Number(metrics.pendingConfirmationsCount ?? 0);
+          const releasedCount = Number(metrics.releasedSlotsCount ?? 0);
+          if (elOpsStrip && elOpsSummary) {
+            if (pendingCount > 0 || releasedCount > 0) {
+              const parts = [];
+              if (pendingCount > 0) parts.push(`<strong>${pendingCount}</strong> pending ${pendingCount === 1 ? "confirmation" : "confirmations"}`);
+              if (releasedCount > 0) parts.push(`<strong>${releasedCount}</strong> released ${releasedCount === 1 ? "slot" : "slots"}`);
+              elOpsSummary.innerHTML = `Attention: ${parts.join(" · ")} reported for the active cycle.`;
+              elOpsStrip.hidden = false;
+            } else {
+              elOpsStrip.hidden = true;
+            }
+          }
+
+          const todayStr = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Dhaka",
+            weekday: "long",
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+          }).format(new Date());
+          if (elDate) elDate.textContent = `${todayStr} · ${metrics.activeSemesterTitle || "Active Semester"}`;
+
+          try {
+            const dayOfWeek = getDhakaDayOfWeek();
+            const schedules = await window.AdminApi.getSchedules(null, null, null, dayOfWeek);
+            if (tbody) {
+              if (!schedules || !schedules.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="cs-admin-empty">No classes scheduled for today.</td></tr>';
+              } else {
+                tbody.innerHTML = schedules.map(item => {
+                  const status = item.status || "Scheduled";
+                  const badgeClass = status === "Confirmed"
+                    ? "success"
+                    : (status === "Released" || status === "AutoReleased" || status === "Reserved")
+                      ? "info"
+                      : status === "Declined"
+                        ? "danger"
+                        : "warning";
+                  return `
+                    <tr>
+                      <td class="schedule-time cs-mono">${esc(item.startTime)} - ${esc(item.endTime)}</td>
+                      <td><strong>${esc(item.courseTitle || item.courseCode)}</strong><span class="course-code cs-mono">${esc(item.courseCode)} · Section ${esc(item.sectionName)}</span></td>
+                      <td>Room ${esc(item.roomNumber || "-")}</td>
+                      <td>${esc(item.teacherName || "Faculty Member")}</td>
+                      <td class="cs-status-cell"><span class="status-badge ${badgeClass}">${esc(status)}</span></td>
+                    </tr>
+                  `;
+                }).join("");
+              }
+            }
+          } catch (schedErr) {
+            console.warn("Failed to load schedules for dashboard:", schedErr);
+            if (tbody) {
+              tbody.innerHTML = '<tr><td colspan="5" class="cs-admin-error">Unable to load schedule data from server.</td></tr>';
+            }
+          }
+
+          if (activityList) {
+            const logs = (metrics.recentAuditLogs && metrics.recentAuditLogs.length)
+              ? metrics.recentAuditLogs.slice(0, 5)
+              : [];
+
+            if (!logs.length) {
+              activityList.innerHTML = '<li class="cs-admin-empty">No audit events recorded yet.</li>';
+            } else {
+              activityList.innerHTML = logs.map(l => {
+                const category = l.category || "System";
+                let icon = AUDIT_ICONS.system;
+                let iconMod = "";
+                if (category === "Schedule") {
+                  icon = AUDIT_ICONS.schedule;
+                  iconMod = "cs-admin-icon--info";
+                } else if (category === "Reservation") {
+                  icon = AUDIT_ICONS.reservation;
+                  iconMod = "cs-admin-icon--brand";
+                } else if (category === "Notice") {
+                  icon = AUDIT_ICONS.notice;
+                  iconMod = "cs-admin-icon--warning";
+                }
+                const timeStr = l.timestamp
+                  ? new Date(l.timestamp).toLocaleTimeString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit" }) + " BST"
+                  : (l.time || "");
+                return `
+                  <li class="cs-admin-audit-item">
+                    <span class="cs-admin-icon ${iconMod}">${icon}</span>
+                    <div class="cs-admin-audit-body">
+                      <span class="cs-admin-audit-action">${esc(l.action || "Event")}</span>
+                      <p class="cs-admin-audit-detail">${esc(l.details || l.target || "")}</p>
+                      <span class="cs-admin-audit-meta">${esc(l.actorName || l.actor || "System")} (${esc(l.actorRole || l.role || "User")})${timeStr ? ` · <span class="cs-mono">${esc(timeStr)}</span>` : ""}</span>
+                    </div>
+                  </li>
+                `;
+              }).join("");
+            }
+          }
+        } catch (err) {
+          console.error("Dashboard error:", err);
           if (tbody) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:16px; color:var(--color-danger);">Unable to load schedule data from server.</td></tr>';
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="5" class="cs-admin-error">
+                  <p style="margin:0 0 8px 0; font-weight:600;">Failed to load live dashboard data.</p>
+                  <button type="button" class="button secondary-button" id="admin-retry-btn">Retry</button>
+                </td>
+              </tr>
+            `;
+            document.getElementById("admin-retry-btn")?.addEventListener("click", loadAdminDashboard);
           }
-        }
-
-        // Render Recent Activity from real AuditLog records
-        if (activityList) {
-          const logs = (metrics.recentAuditLogs && metrics.recentAuditLogs.length)
-            ? metrics.recentAuditLogs.slice(0, 5)
-            : [];
-
-          if (!logs.length) {
-            activityList.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:16px 0;">No audit events recorded yet.</li>';
-          } else {
-            activityList.innerHTML = logs.map(l => {
-              const category = l.category || 'System';
-              const icon = category === 'Schedule' ? '🗓️' : category === 'Reservation' ? '◇' : category === 'Notice' ? '📢' : '✓';
-              const timeStr = l.timestamp ? new Date(l.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (l.time || '');
-              return `
-                <li class="activity-item">
-                  <span class="activity-icon">${icon}</span>
-                  <div style="flex:1;">
-                    <strong>${l.action}</strong>
-                    <p style="margin:2px 0; font-size:12px; color:var(--color-text-secondary);">${l.details || l.target || ''}</p>
-                    <small style="color:var(--color-text-muted);">${l.actorName || l.actor || 'System'} (${l.actorRole || l.role || 'User'}) &middot; ${timeStr}</small>
-                  </div>
-                </li>
-              `;
-            }).join('');
+          if (window.UiUtils) {
+            window.UiUtils.showToast("Could not retrieve dashboard data from backend.", true);
           }
-        }
-      } catch (err) {
-        console.error("Dashboard error:", err);
-        if (tbody) {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="5" style="text-align:center; padding:24px; color:var(--color-danger);">
-                <p style="margin:0 0 8px 0; font-weight:600;">Failed to load live dashboard data.</p>
-                <button class="button secondary-button" id="admin-retry-btn" style="font-size:11px; padding:4px 12px;">Retry</button>
-              </td>
-            </tr>
-          `;
-          document.getElementById("admin-retry-btn")?.addEventListener("click", loadAdminDashboard);
-        }
-        if (window.UiUtils) {
-          window.UiUtils.showToast("Could not retrieve dashboard data from backend.", true);
         }
       }
-    }
 
-    loadAdminDashboard();
-    window.addEventListener("campusSyncStateChange", loadAdminDashboard);
-  });
-</script>
+      loadAdminDashboard();
+      window.addEventListener("campusSyncStateChange", loadAdminDashboard);
+    });
+  </script>
 </body>
 </html>

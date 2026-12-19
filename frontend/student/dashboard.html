@@ -8,140 +8,121 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/timetable.css">
+  <link rel="stylesheet" href="../css/student.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button>
-      <a class="brand" href="dashboard.html">
-        <span class="brand-mark">CS</span>
-        <span class="brand-name">Campus <span>Sync</span></span>
-      </a>
-      <div class="topbar-actions">
-        <button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button>
-        <div class="profile-menu">
-          <span class="profile-avatar" data-user-avatar>ST</span>
-          <span class="profile-info">
-            <strong class="profile-name" data-user-name>Student</strong>
-            <span class="profile-role" data-user-role>Enrolled Student</span>
-          </span>
-        </div>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Student workspace</p>
+        <h1 id="welcome-heading">Student overview</h1>
+        <p id="student-academic-ctx">Loading academic profile...</p>
+      </div>
+      <div class="quick-actions">
+        <a class="button secondary-button" href="timetable.html">View timetable</a>
+        <a class="button" href="assignments.html">Assignments</a>
       </div>
     </div>
-  </header>
 
-  <div class="app-layout">
-    <aside class="sidebar">
-      <div class="sidebar-section">
-        <p class="sidebar-label">My workspace</p>
-        <nav class="sidebar-nav">
-          <a class="sidebar-link active" href="dashboard.html"><i>◼</i><span>Overview</span></a>
-          <a class="sidebar-link" href="timetable.html"><i>≡</i><span>Timetable</span></a>
-          <a class="sidebar-link" href="courses.html"><i>▦</i><span>My courses</span></a>
-          <a class="sidebar-link" href="assignments.html"><i>□</i><span>Assignments</span></a>
-          <a class="sidebar-link" href="resources.html"><i>⌁</i><span>Resources</span></a>
-        </nav>
-      </div>
-      <div class="sidebar-section sidebar-footer">
-        <nav class="sidebar-nav">
-          <a class="sidebar-link" href="notices.html"><i>!</i><span>Notices</span></a>
-          <a class="sidebar-link" href="notifications.html"><i>◉</i><span>Notifications</span></a>
-          <div id="student-cr-workspace-container"></div>
-        </nav>
-      </div>
-    </aside>
+    <div class="cs-cr-link-banner" id="student-cr-workspace-banner" hidden>
+      <span>You also have <strong>Class Representative</strong> access for your section.</span>
+      <a class="button secondary-button" href="../cr/dashboard.html">Open CR workspace</a>
+    </div>
 
-    <main class="main-content">
-      <div class="content-container">
-        <div class="page-header dashboard-intro">
+    <!-- Priority 1: Next Upcoming Class Focal Panel -->
+    <section class="cs-next-class-panel" id="student-next-class-panel" aria-live="polite">
+      <div class="cs-next-class-top">
+        <p class="cs-next-class-eyebrow">Next upcoming class</p>
+        <span class="status-badge info" id="next-class-status">Checking...</span>
+      </div>
+      <div id="next-class-content">
+        <p class="cs-next-class-empty" style="margin:0;">Loading your class schedule...</p>
+      </div>
+    </section>
+
+    <!-- Compact Metric Strip -->
+    <section class="cs-metric-strip" aria-label="Student summary">
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Today's classes</span>
+        <div class="cs-metric-value" id="kpi-today-classes">00</div>
+        <div class="cs-metric-meta" id="kpi-next-class">Checking schedule...</div>
+      </div>
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Pending assignments</span>
+        <div class="cs-metric-value" id="kpi-pending-asg">00</div>
+        <div class="cs-metric-meta" id="kpi-asg-meta">Checking deadlines...</div>
+      </div>
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Enrolled courses</span>
+        <div class="cs-metric-value" id="kpi-enrolled-courses">&mdash;</div>
+        <div class="cs-metric-meta">Active semester enrollment</div>
+      </div>
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Unread notifications</span>
+        <div class="cs-metric-value" id="kpi-unread-notif">00</div>
+        <div class="cs-metric-meta">Alerts &amp; schedule updates</div>
+      </div>
+    </section>
+
+    <!-- Two-Column Main Content -->
+    <div class="cs-student-two-col">
+      <section class="dashboard-card">
+        <div class="card-header">
           <div>
-            <p class="eyebrow">Student workspace</p>
-            <h1 id="welcome-heading">Student dashboard</h1>
-            <p id="student-academic-ctx">Loading academic profile...</p>
+            <h2>Today's classes</h2>
+            <p id="today-date-string">Live PSTU timetable synchronization</p>
           </div>
-          <div class="quick-actions">
-            <a class="button secondary-button" href="timetable.html">View timetable</a>
-            <a class="button" href="assignments.html">Assignments</a>
+          <a class="row-action" href="timetable.html">Full timetable &rarr;</a>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table cs-today-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Course</th>
+                <th>Room</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="student-today-tbody">
+              <tr>
+                <td colspan="4" class="cs-list-empty">Loading today's schedule...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="cs-student-side-stack">
+        <section class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <h2>Upcoming assignments</h2>
+              <p>Coursework deadlines in chronological order</p>
+            </div>
+            <a class="row-action" href="assignments.html">All assignments &rarr;</a>
           </div>
-        </div>
+          <ul class="cs-deadline-list" id="student-upcoming-assignments">
+            <li class="cs-list-empty">Loading assignments...</li>
+          </ul>
+        </section>
 
-        <div class="summary-grid">
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Today's classes</span>
-              <span class="summary-icon">≡</span>
+        <section class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <h2>Recent notices</h2>
+              <p>Department and section announcements</p>
             </div>
-            <div class="summary-value" id="kpi-today-classes">0</div>
-            <div class="summary-meta" id="kpi-next-class">Checking schedule...</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Pending assignments</span>
-              <span class="summary-icon">□</span>
-            </div>
-            <div class="summary-value" id="kpi-pending-asg">0</div>
-            <div class="summary-meta warning" id="kpi-asg-meta">Due soon</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Enrolled courses</span>
-              <span class="summary-icon">▦</span>
-            </div>
-            <div class="summary-value" id="kpi-enrolled-courses">&mdash;</div>
-            <div class="summary-meta">Active semester enrollment</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Unread notifications</span>
-              <span class="summary-icon">!</span>
-            </div>
-            <div class="summary-value" id="kpi-unread-notif">0</div>
-            <div class="summary-meta">Alerts &amp; schedule updates</div>
-          </article>
-        </div>
-
-        <div class="dashboard-grid">
-          <section class="dashboard-card">
-            <div class="card-header">
-              <div>
-                <h2>Today's classes</h2>
-                <p id="today-date-string">Live PSTU timetable synchronization</p>
-              </div>
-              <a class="row-action" href="timetable.html">Full timetable &rarr;</a>
-            </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>Course</th>
-                    <th>Room</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody id="student-today-tbody">
-                  <!-- Populated from CampusSyncEngine -->
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="dashboard-card">
-            <div class="card-header">
-              <div>
-                <h2>Recent updates</h2>
-                <p>Notices and course activity</p>
-              </div>
-              <a class="row-action" href="notifications.html">See all &rarr;</a>
-            </div>
-            <ul class="activity-list" id="student-recent-updates">
-              <!-- Populated dynamically -->
-            </ul>
-          </section>
-        </div>
+            <a class="row-action" href="notices.html">View all &rarr;</a>
+          </div>
+          <ul class="activity-list" id="student-recent-updates">
+            <li class="cs-list-empty">Loading notices...</li>
+          </ul>
+        </section>
       </div>
-    </main>
-  </div>
+    </div>
+  </main>
 
   <script src="../js/config.js"></script>
   <script src="../js/api-client.js"></script>
@@ -155,123 +136,328 @@
         if (!authorized) return;
 
         const isCR = await window.Auth.hasRole("ClassRepresentative");
-        const crContainer = document.getElementById("student-cr-workspace-container");
-        if (isCR && crContainer) {
-          crContainer.innerHTML = '<a class="sidebar-link" href="../cr/dashboard.html"><i>★</i><span>CR workspace</span></a>';
+        const crBanner = document.getElementById("student-cr-workspace-banner");
+        if (isCR && crBanner) {
+          crBanner.hidden = false;
         }
+      }
+
+      const ICONS = {
+        clock: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75V8l2.25 1.5"/></svg>',
+        room: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5h11M4 13.5V4l4-2 4 2v9.5M6.5 7h.01M9.5 7h.01M6.5 9.75h.01M9.5 9.75h.01"/></svg>',
+        user: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.5-3.75 5-3.75s4.4 1.35 5 3.75"/></svg>',
+        notice: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5V6.5l8-3v9l-8-3Z"/><path d="M5.5 10.5 6 13h2l-.5-2"/></svg>',
+        info: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 7.25v3.5M8 5h.01"/></svg>'
+      };
+
+      function escapeHtml(text) {
+        if (!text && text !== 0) return "";
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function getStatusMeta(item) {
+        const status = item.confirmationStatus || item.status || "Scheduled";
+        if (item.isReservation || status === "Makeup") {
+          return { badgeClass: "info", label: "Makeup Class", cancelled: false };
+        }
+        if (status === "AutoReleased") {
+          return { badgeClass: "info", label: "Auto-Released", cancelled: true };
+        }
+        if (item.isDeclined || status === "Declined") {
+          return { badgeClass: "danger", label: "Cancelled / Declined", cancelled: true };
+        }
+        if (status === "Confirmed") {
+          return { badgeClass: "success", label: "Confirmed", cancelled: false };
+        }
+        if (status === "Pending") {
+          return { badgeClass: "warning", label: "Pending", cancelled: false };
+        }
+        return { badgeClass: "info", label: status, cancelled: false };
+      }
+
+      function formatTimeRange(item) {
+        if (item.timeRange) return item.timeRange;
+        if (item.formattedTime) return item.formattedTime;
+        if (item.startTimeFormatted && item.endTimeFormatted) {
+          return `${item.startTimeFormatted} - ${item.endTimeFormatted}`;
+        }
+        if (item.startTime) return String(item.startTime).slice(0, 5);
+        return "Time TBD";
+      }
+
+      function formatRoom(item) {
+        const room = item.roomNumber || "";
+        const building = item.building || "";
+        if (building && room && !room.includes(building)) {
+          return `${building} - ${room}`;
+        }
+        return room || building || "TBD";
+      }
+
+      function pickNextClass(todayClasses, upcomingClasses) {
+        const now = new Date();
+        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+        const activeToday = todayClasses.filter(c => {
+          const meta = getStatusMeta(c);
+          return !meta.cancelled;
+        });
+
+        const futureToday = activeToday.find(c => {
+          const endStr = c.endTimeFormatted || (c.formattedTime && c.formattedTime.includes("-") ? c.formattedTime.split("-")[1].trim() : null);
+          if (!endStr) return true;
+          const parts = String(endStr).split(":");
+          const h = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10);
+          if (Number.isNaN(h) || Number.isNaN(m)) return true;
+          return (h * 60 + m) > nowMinutes;
+        });
+
+        if (futureToday) return { item: futureToday, isToday: true };
+        if (activeToday.length > 0) return { item: activeToday[0], isToday: true };
+
+        const activeUpcoming = (upcomingClasses || []).find(c => !getStatusMeta(c).cancelled);
+        if (activeUpcoming) return { item: activeUpcoming, isToday: false };
+
+        return null;
+      }
+
+      function renderNextClass(todayClasses, upcomingClasses, sectionName) {
+        const statusEl = document.getElementById("next-class-status");
+        const contentEl = document.getElementById("next-class-content");
+        if (!statusEl || !contentEl) return;
+
+        const nextInfo = pickNextClass(todayClasses, upcomingClasses);
+        if (!nextInfo) {
+          statusEl.className = "status-badge info";
+          statusEl.textContent = "No active class";
+          contentEl.innerHTML = `
+            <div class="cs-next-class-empty">
+              <div>
+                <strong>No upcoming classes scheduled right now</strong>
+                <span>Check the weekly routine for later teaching days or makeup sessions.</span>
+              </div>
+              <a class="button secondary-button" href="timetable.html">Open timetable</a>
+            </div>
+          `;
+          return;
+        }
+
+        const item = nextInfo.item;
+        const meta = getStatusMeta(item);
+        const timeRange = formatTimeRange(item);
+        const room = formatRoom(item);
+        const teacher = item.teacherName || "Course Faculty";
+        const section = item.sectionName || sectionName || "";
+
+        statusEl.className = `status-badge ${meta.badgeClass}`;
+        statusEl.textContent = meta.label;
+
+        contentEl.innerHTML = `
+          <div class="cs-next-class-main">
+            <h2 class="cs-next-class-title">
+              <span class="cs-next-class-code">${escapeHtml(item.courseCode || "COURSE")}</span>
+              ${escapeHtml(item.courseTitle || item.courseCode || "Scheduled Class")}
+            </h2>
+          </div>
+          <div class="cs-next-class-meta">
+            <span class="cs-next-class-meta-item cs-mono">${ICONS.clock}${escapeHtml(timeRange)}${nextInfo.isToday ? " · Today" : ""}</span>
+            <span class="cs-next-class-meta-item">${ICONS.room}${escapeHtml(room)}</span>
+            <span class="cs-next-class-meta-item">${ICONS.user}${escapeHtml(teacher)}</span>
+            ${section ? `<span class="cs-next-class-meta-item">Section ${escapeHtml(section)}</span>` : ""}
+          </div>
+        `;
+      }
+
+      function renderUpcomingAssignments(assignments) {
+        const list = document.getElementById("student-upcoming-assignments");
+        if (!list) return;
+
+        if (!assignments.length) {
+          list.innerHTML = `
+            <li class="cs-list-empty">
+              <strong>No upcoming deadlines</strong>
+              <span>You are caught up on enrolled coursework.</span>
+            </li>
+          `;
+          return;
+        }
+
+        const sorted = [...assignments].sort((a, b) => {
+          const da = a.effectiveDeadline || a.deadline ? new Date(a.effectiveDeadline || a.deadline).getTime() : Number.MAX_SAFE_INTEGER;
+          const db = b.effectiveDeadline || b.deadline ? new Date(b.effectiveDeadline || b.deadline).getTime() : Number.MAX_SAFE_INTEGER;
+          return da - db;
+        });
+
+        const nowMs = Date.now();
+        list.innerHTML = sorted.slice(0, 5).map(asg => {
+          const rawDate = asg.effectiveDeadline || asg.deadline;
+          const dueDate = rawDate ? new Date(rawDate) : null;
+          const hasValidDate = dueDate && !Number.isNaN(dueDate.getTime());
+          const dateLabel = hasValidDate
+            ? dueDate.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+            : (asg.formattedDeadline || "No deadline");
+
+          let badgeClass = "info";
+          let badgeText = "Upcoming";
+          if (asg.hasSubmitted) {
+            badgeClass = "success";
+            badgeText = "Submitted";
+          } else if (asg.isPastDeadline && !asg.hasApprovedExtension) {
+            badgeClass = "danger";
+            badgeText = "Overdue";
+          } else if (asg.isPastDeadline && asg.hasApprovedExtension) {
+            badgeClass = "warning";
+            badgeText = "Extension";
+          } else if (hasValidDate && (dueDate.getTime() - nowMs) <= 48 * 60 * 60 * 1000) {
+            badgeClass = "warning";
+            badgeText = "Due soon";
+          }
+
+          return `
+            <li class="cs-deadline-item">
+              <div class="cs-deadline-row">
+                <a class="cs-deadline-title" href="assignments.html" style="text-decoration:none;">${escapeHtml(asg.title || "Assignment")}</a>
+                <span class="status-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
+              </div>
+              <div class="cs-deadline-meta">
+                ${asg.courseCode ? `<span class="cs-mono">${escapeHtml(asg.courseCode)}</span>` : ""}
+                <span class="cs-mono">Due ${escapeHtml(dateLabel)}</span>
+              </div>
+            </li>
+          `;
+        }).join("");
       }
 
       async function renderStudentDashboard() {
         try {
           const res = await window.StudentApi.getDashboard();
           if (!res || !res.success || !res.data) {
-            console.warn("Failed to load student dashboard data.");
+            const contentEl = document.getElementById("next-class-content");
+            if (contentEl) {
+              contentEl.innerHTML = '<p class="cs-next-class-empty" style="margin:0;">Unable to load dashboard data right now.</p>';
+            }
             return;
           }
 
           const data = res.data;
 
           const welcomeHeading = document.getElementById("welcome-heading");
-          if (welcomeHeading) {
-            const firstName = (data.fullName || "Student").split(" ")[0];
+          if (welcomeHeading && data.fullName) {
+            const firstName = String(data.fullName).trim().split(/\s+/)[0];
             welcomeHeading.textContent = `Good day, ${firstName}`;
           }
 
           const academicCtx = document.getElementById("student-academic-ctx");
           if (academicCtx) {
-            academicCtx.textContent = `${data.departmentName || 'PSTU Faculty of CSE'} · ${data.batch || ''} Batch · Section ${data.sectionName || 'A'}`;
+            const parts = [
+              data.departmentName || "",
+              data.batch ? `${data.batch} Batch` : "",
+              data.sectionName ? `Section ${data.sectionName}` : ""
+            ].filter(Boolean);
+            academicCtx.textContent = parts.length ? parts.join(" · ") : "Academic profile loaded";
           }
 
           const todayDateStr = document.getElementById("today-date-string");
           if (todayDateStr) {
             const now = new Date();
-            const dayName = now.toLocaleDateString('en-US', { weekday: 'long' });
-            const dateStr = now.toISOString().split('T')[0];
-            todayDateStr.textContent = `${dayName}, ${dateStr} · Section ${data.sectionName || 'A'}`;
+            const dayName = now.toLocaleDateString("en-US", { weekday: "long" });
+            const dateStr = now.toISOString().split("T")[0];
+            todayDateStr.textContent = `${dayName}, ${dateStr}${data.sectionName ? ` · Section ${data.sectionName}` : ""}`;
           }
 
-          // KPI: Today's classes
           const todayClasses = data.todaySchedule || [];
-          const activeClasses = todayClasses.filter(c => !c.isDeclined && c.confirmationStatus !== "Declined" && c.confirmationStatus !== "AutoReleased");
+          const upcomingClasses = data.upcomingClasses || [];
+          const activeClasses = todayClasses.filter(c => !getStatusMeta(c).cancelled);
+
+          renderNextClass(todayClasses, upcomingClasses, data.sectionName);
+
           const kpiClasses = document.getElementById("kpi-today-classes");
           if (kpiClasses) kpiClasses.textContent = String(activeClasses.length).padStart(2, "0");
 
           const kpiNext = document.getElementById("kpi-next-class");
           if (kpiNext) {
-            if (activeClasses.length > 0) {
-              const nextClass = activeClasses[0];
-              const timeDisplay = nextClass.formattedTime ? nextClass.formattedTime.split("-")[0].trim() : (nextClass.startTime || "09:00");
-              kpiNext.textContent = `Next: ${nextClass.courseCode} at ${timeDisplay}`;
+            const nextInfo = pickNextClass(todayClasses, upcomingClasses);
+            if (nextInfo) {
+              const startDisp = nextInfo.item.startTimeFormatted || (nextInfo.item.formattedTime ? nextInfo.item.formattedTime.split("-")[0].trim() : "");
+              kpiNext.textContent = `Next: ${nextInfo.item.courseCode || "Class"}${startDisp ? ` at ${startDisp}` : ""}`;
             } else {
-              kpiNext.textContent = "No more active classes today";
+              kpiNext.textContent = "No active classes remaining";
             }
           }
 
-          // KPI: Enrolled courses
           const kpiCourses = document.getElementById("kpi-enrolled-courses");
-          if (kpiCourses) kpiCourses.textContent = String(data.enrolledCoursesCount || 0);
+          if (kpiCourses) kpiCourses.textContent = String(data.enrolledCoursesCount ?? 0).padStart(2, "0");
 
-          // KPI: Pending assignments
           const assignments = data.upcomingAssignments || [];
           const kpiAsg = document.getElementById("kpi-pending-asg");
           if (kpiAsg) kpiAsg.textContent = String(assignments.length).padStart(2, "0");
 
           const kpiAsgMeta = document.getElementById("kpi-asg-meta");
           if (kpiAsgMeta) {
-            kpiAsgMeta.textContent = assignments.length > 0 ? `${assignments.length} due soon` : "All caught up!";
+            kpiAsgMeta.textContent = assignments.length > 0 ? `${assignments.length} active ${assignments.length === 1 ? "deadline" : "deadlines"}` : "All caught up";
           }
 
-          // KPI: Unread notifications
           const kpiNotif = document.getElementById("kpi-unread-notif");
-          if (kpiNotif) kpiNotif.textContent = String(data.unreadNotificationsCount || 0).padStart(2, "0");
+          if (kpiNotif) kpiNotif.textContent = String(data.unreadNotificationsCount ?? 0).padStart(2, "0");
 
-          // Populate today's classes table
+          // Today's classes table
           const tbody = document.getElementById("student-today-tbody");
           if (tbody) {
             if (!todayClasses.length) {
-              tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--color-text-muted); padding:20px;">No classes scheduled for today.</td></tr>';
+              tbody.innerHTML = '<tr><td colspan="4" class="cs-list-empty">No classes scheduled for today.</td></tr>';
             } else {
               tbody.innerHTML = todayClasses.map(item => {
-                let badgeClass = "success";
-                let statusText = item.confirmationStatus || "Confirmed";
-
-                if (item.isDeclined || statusText === "Declined" || statusText === "AutoReleased") {
-                  badgeClass = "danger";
-                  statusText = "Released / Cancelled";
-                } else if (statusText === "Pending") {
-                  badgeClass = "warning";
-                }
-
-                const timeDisplay = item.formattedTime ? item.formattedTime.split("-")[0].trim() : "09:00";
-
+                const meta = getStatusMeta(item);
+                const timeRange = formatTimeRange(item);
+                const room = formatRoom(item);
                 return `
-                  <tr style="${item.isDeclined ? 'opacity:0.6; text-decoration:line-through;' : ''}">
-                    <td class="schedule-time">${timeDisplay}</td>
+                  <tr class="${meta.cancelled ? "cs-row-cancelled" : ""}">
+                    <td class="schedule-time cs-mono">${escapeHtml(timeRange)}</td>
                     <td>
-                      <strong>${item.courseTitle || item.courseCode}</strong>
-                      <span class="course-code">${item.courseCode} &middot; Sec ${data.sectionName || 'A'}</span>
+                      <strong class="cs-class-title">${escapeHtml(item.courseTitle || item.courseCode)}</strong>
+                      <span class="course-code cs-mono">${escapeHtml(item.courseCode || "")}${data.sectionName ? ` · Sec ${escapeHtml(data.sectionName)}` : ""}</span>
                     </td>
-                    <td>${item.roomNumber || 'TBD'}</td>
-                    <td><span class="status-badge ${badgeClass}">${statusText}</span></td>
+                    <td class="cs-room-cell">${escapeHtml(room)}</td>
+                    <td class="cs-status-cell"><span class="status-badge ${meta.badgeClass}">${escapeHtml(meta.label)}</span></td>
                   </tr>
                 `;
               }).join("");
             }
           }
 
-          // Populate recent updates from Notices
+          // Upcoming assignments panel
+          renderUpcomingAssignments(assignments);
+
+          // Recent notices list
           const activityList = document.getElementById("student-recent-updates");
           if (activityList) {
             const notices = data.recentNotices || [];
             if (!notices.length) {
-              activityList.innerHTML = '<li class="activity-item"><span class="activity-icon">i</span><div><strong>No recent updates</strong><small>You are up to date.</small></div></li>';
+              activityList.innerHTML = `
+                <li class="cs-notice-item">
+                  <span class="cs-item-icon">${ICONS.info}</span>
+                  <div class="cs-list-body">
+                    <span class="cs-list-title">No recent notices</span>
+                    <div class="cs-list-meta">You are up to date with section announcements.</div>
+                  </div>
+                </li>
+              `;
             } else {
               activityList.innerHTML = notices.slice(0, 4).map(item => `
-                <li class="activity-item">
-                  <span class="activity-icon">📢</span>
-                  <div>
-                    <strong>${item.title}</strong>
-                    <small>${item.authorName} &middot; ${new Date(item.publishedAt).toLocaleDateString()}</small>
+                <li class="cs-notice-item">
+                  <span class="cs-item-icon cs-item-icon--brand">${ICONS.notice}</span>
+                  <div class="cs-list-body">
+                    <span class="cs-list-title">${escapeHtml(item.title || "Notice")}</span>
+                    <div class="cs-list-meta">
+                      <span>${escapeHtml(item.authorName || "Faculty / CR")}</span>
+                      <span class="cs-mono">${item.publishedAt ? escapeHtml(new Date(item.publishedAt).toLocaleDateString()) : "Recent"}</span>
+                    </div>
                   </div>
                 </li>
               `).join("");
@@ -279,6 +465,10 @@
           }
         } catch (err) {
           console.error("Error loading student dashboard:", err);
+          const contentEl = document.getElementById("next-class-content");
+          if (contentEl) {
+            contentEl.innerHTML = `<p class="cs-next-class-empty" style="margin:0;">Failed to load dashboard: ${escapeHtml(err.message || "Server error")}</p>`;
+          }
         }
       }
 

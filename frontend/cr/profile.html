@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/cr.css">
 </head>
 <body>
   <main class="page-shell narrow-shell">
@@ -20,23 +21,34 @@
       <a class="button secondary-button" href="dashboard.html">Back</a>
     </div>
 
-    <div id="profile-status-msg" style="display:none; padding:10px 14px; border-radius:6px; font-size:13px; margin-bottom:16px;"></div>
+    <div id="profile-status-msg" class="cs-cr-alert" style="display:none;" role="status" aria-live="polite"></div>
 
-    <form class="stack-form" id="cr-profile-form">
-      <label for="profile-name">Full name
-        <input id="profile-name" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
-      </label>
-      <label for="profile-email">University email
-        <input id="profile-email" type="email" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
-      </label>
-      <label for="profile-section">Represented section
-        <input id="profile-section" value="Loading..." readonly style="background:#f8fafc; cursor:not-allowed;">
-      </label>
-      <label for="profile-phone">Phone number
-        <input id="profile-phone" type="tel" placeholder="+880 1700 000 000">
-      </label>
-      <button class="button" type="submit" id="save-profile-btn">Save changes</button>
-    </form>
+    <section class="dashboard-card">
+      <div class="card-header">
+        <div>
+          <h2>Representative record</h2>
+          <p>Section assignment and institutional email are managed by the department administrator.</p>
+        </div>
+      </div>
+
+      <form class="stack-form" id="cr-profile-form">
+        <label for="profile-name">Full name
+          <input id="profile-name" class="cs-cr-readonly" value="Loading..." readonly>
+        </label>
+        <label for="profile-email">University email
+          <input id="profile-email" class="cs-cr-readonly" type="email" value="Loading..." readonly>
+        </label>
+        <label for="profile-section">Represented section
+          <input id="profile-section" class="cs-cr-readonly" value="Loading..." readonly>
+        </label>
+        <label for="profile-phone">Phone number
+          <input id="profile-phone" class="cs-mono" type="tel" placeholder="+880 1700 000 000">
+        </label>
+        <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+          <button class="button" type="submit" id="save-profile-btn">Save changes</button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <script src="../js/config.js"></script>
@@ -60,16 +72,8 @@
 
       function showMessage(text, isError = false) {
         msgBox.textContent = text;
+        msgBox.className = `cs-cr-alert ${isError ? "cs-cr-alert--danger" : "cs-cr-alert--success"}`;
         msgBox.style.display = "block";
-        if (isError) {
-          msgBox.style.background = "#fef2f2";
-          msgBox.style.color = "#991b1b";
-          msgBox.style.border = "1px solid #f87171";
-        } else {
-          msgBox.style.background = "#f0fdf4";
-          msgBox.style.color = "#166534";
-          msgBox.style.border = "1px solid #86efac";
-        }
       }
 
       async function loadProfile() {
@@ -79,11 +83,11 @@
           if (p) {
             nameInput.value = p.fullName || "";
             emailInput.value = p.email || "";
-            secInput.value = `${p.representedSectionName || 'Assigned Section'} (${p.departmentName || 'PSTU CSE'})`;
+            secInput.value = `${p.representedSectionName || "Assigned Section"}${p.departmentName ? ` (${p.departmentName})` : ""}`;
             phoneInput.value = p.phoneNumber || "";
           }
         } catch (err) {
-          showMessage("Failed to load profile data from server: " + (err.message || 'Error'), true);
+          showMessage("Failed to load profile data from server: " + (err.message || "Error"), true);
         }
       }
 
@@ -97,14 +101,14 @@
           try {
             const phone = phoneInput.value.trim();
             await window.CrApi.updateProfile({ phoneNumber: phone });
-            showMessage("✓ Contact details updated successfully.");
+            showMessage("Contact details updated successfully.");
             saveBtn.textContent = "Changes saved";
             setTimeout(() => {
               saveBtn.disabled = false;
               saveBtn.textContent = "Save changes";
             }, 2500);
           } catch (err) {
-            showMessage("Failed to save changes: " + (err.message || 'Server error'), true);
+            showMessage("Failed to save changes: " + (err.message || "Server error"), true);
             saveBtn.disabled = false;
             saveBtn.textContent = "Save changes";
           }

@@ -8,156 +8,124 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/timetable.css">
+  <link rel="stylesheet" href="../css/student.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button>
-      <a class="brand" href="dashboard.html">
-        <span class="brand-mark">CS</span>
-        <span class="brand-name">Campus <span>Sync</span></span>
-      </a>
-      <div class="topbar-actions">
-        <button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button>
-        <div class="profile-menu">
-          <span class="profile-avatar" data-user-avatar>SA</span>
-          <span class="profile-info">
-            <strong class="profile-name" data-user-name>SAJIB AHMED</strong>
-            <span class="profile-role" data-user-role>CSE 2023-2024</span>
-          </span>
-        </div>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Academic schedule</p>
+        <h1>My timetable</h1>
+        <p id="student-timetable-subtitle">Loading section routine and live class confirmations...</p>
+      </div>
+      <div class="quick-actions">
+        <button type="button" class="button secondary-button" onclick="window.print()">Print schedule</button>
+        <a class="button secondary-button" href="dashboard.html">Back to overview</a>
       </div>
     </div>
-  </header>
 
-  <div class="app-layout">
-    <aside class="sidebar">
-      <div class="sidebar-section">
-        <p class="sidebar-label">My workspace</p>
-        <nav class="sidebar-nav">
-          <a class="sidebar-link" href="dashboard.html"><i>◼</i><span>Overview</span></a>
-          <a class="sidebar-link active" href="timetable.html"><i>≡</i><span>Timetable</span></a>
-          <a class="sidebar-link" href="courses.html"><i>▦</i><span>My courses</span></a>
-          <a class="sidebar-link" href="assignments.html"><i>□</i><span>Assignments</span></a>
-          <a class="sidebar-link" href="resources.html"><i>⌁</i><span>Resources</span></a>
-          <a class="sidebar-link" href="notices.html"><i>!</i><span>Notices</span></a>
-          <a class="sidebar-link" href="notifications.html"><i>◉</i><span>Notifications</span></a>
-        </nav>
+    <!-- Compact Metric Strip -->
+    <section class="cs-metric-strip" aria-label="Timetable summary">
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Active classes</span>
+        <div class="cs-metric-value" data-student-active-count>00</div>
+        <div class="cs-metric-meta">Confirmed &amp; scheduled</div>
       </div>
-    </aside>
-
-    <main class="main-content">
-      <div class="content-container">
-        <div class="page-header dashboard-intro">
-          <div>
-            <p class="eyebrow">Academic Schedule (PSTU CSE Routine)</p>
-            <h1>My timetable</h1>
-            <p>CSE 10th Batch &middot; Semester 4, Section A &middot; Reflects live class confirmations and cancellations (BR-09).</p>
-          </div>
-          <div class="quick-actions">
-            <button class="button secondary-button" onclick="window.print()">Print schedule</button>
-            <a class="button secondary-button" href="dashboard.html">Back to overview</a>
-          </div>
-        </div>
-
-        <div class="summary-grid">
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Active courses</span>
-              <span class="summary-icon">▦</span>
-            </div>
-            <div class="summary-value" data-student-active-count>0</div>
-            <div class="summary-meta positive">Confirmed classes</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Released / Cancelled</span>
-              <span class="summary-icon">!</span>
-            </div>
-            <div class="summary-value" data-student-released-count>0</div>
-            <div class="summary-meta warning">Declined by instructor</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Makeup / Extra sessions</span>
-              <span class="summary-icon">✦</span>
-            </div>
-            <div class="summary-value" data-student-extra-count>0</div>
-            <div class="summary-meta info">Approved reservations</div>
-          </article>
-          <article class="summary-card">
-            <div class="summary-card-top">
-              <span class="summary-label">Academic slots</span>
-              <span class="summary-icon">◷</span>
-            </div>
-            <div class="summary-value">07</div>
-            <div class="summary-meta">PSTU daily periods</div>
-          </article>
-        </div>
-
-        <section class="dashboard-card">
-          <div class="card-header">
-            <div>
-              <h2>Weekly routine matrix</h2>
-              <p>PSTU official periods (09:00 - 15:45). Released classes are visually crossed out and clearly designated.</p>
-            </div>
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <div class="view-toggle-group" style="display:inline-flex; border:1px solid var(--color-border); border-radius:6px; overflow:hidden;">
-                <button type="button" class="button secondary-button" id="btn-view-matrix" style="border-radius:0; border:0; padding:5px 10px; font-size:11px; background:var(--color-primary); color:#fff;">Matrix View</button>
-                <button type="button" class="button secondary-button" id="btn-view-cards" style="border-radius:0; border:0; padding:5px 10px; font-size:11px; background:var(--color-surface); color:var(--color-text-secondary);">Cards View</button>
-              </div>
-              <select data-timetable-day-filter aria-label="Filter by day" style="width:auto; padding:6px 10px; font-size:12px;">
-                <option value="all">All Days (Sun - Thu)</option>
-                <option value="Sunday">Sunday</option>
-                <option value="Monday">Monday</option>
-                <option value="Tuesday">Tuesday</option>
-                <option value="Wednesday">Wednesday</option>
-                <option value="Thursday">Thursday</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- 1. Table Matrix View -->
-          <div class="table-wrap" id="matrix-view-container">
-            <table class="data-table" id="student-matrix-table">
-              <thead>
-                <tr>
-                  <th scope="col" style="min-width:90px;">Day</th>
-                  <th scope="col">P1<br><small>09:00 - 09:40</small></th>
-                  <th scope="col">P2<br><small>09:45 - 10:25</small></th>
-                  <th scope="col">P3<br><small>10:30 - 11:10</small></th>
-                  <th scope="col">P4<br><small>11:15 - 11:55</small></th>
-                  <th scope="col">P5<br><small>12:00 - 12:40</small></th>
-                  <th scope="col">P6<br><small>14:15 - 14:55</small></th>
-                  <th scope="col">P7<br><small>15:05 - 15:45</small></th>
-                </tr>
-              </thead>
-              <tbody data-student-matrix-body>
-                <!-- Generated dynamically via client-side matrix renderer -->
-              </tbody>
-            </table>
-          </div>
-
-          <!-- 2. Responsive Card View (for mobile/tablet screens) -->
-          <div id="cards-view-container" style="display:none; gap:16px;" class="timetable-cards-grid">
-            <!-- Generated dynamically via client-side cards renderer -->
-          </div>
-
-          <!-- 3. Dedicated Upcoming Makeup / Extra Sessions Section (BR-03, BR-06) -->
-          <div id="makeup-sessions-container" style="margin-top:24px; padding-top:16px; border-top:1px solid var(--color-border); display:none;">
-            <div style="margin-bottom:12px;">
-              <h3 style="font-size:15px; margin:0 0 4px; display:flex; align-items:center; gap:8px;">
-                <span class="activity-icon" style="font-size:14px;">✦</span>
-                <strong>Upcoming Makeup &amp; Extra Sessions</strong>
-              </h3>
-              <p style="font-size:12px; color:var(--color-text-secondary); margin:0;">One-off reserved sessions allocated for your section with their specific date and room.</p>
-            </div>
-            <div id="makeup-sessions-list" style="display:grid; gap:10px;"></div>
-          </div>
-        </section>
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Released / Cancelled</span>
+        <div class="cs-metric-value" data-student-released-count>00</div>
+        <div class="cs-metric-meta">Declined or auto-released</div>
       </div>
-    </main>
-  </div>
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Makeup / Extra</span>
+        <div class="cs-metric-value" data-student-extra-count>00</div>
+        <div class="cs-metric-meta">Approved reservations</div>
+      </div>
+      <div class="cs-metric-cell">
+        <span class="cs-metric-label">Today</span>
+        <div class="cs-metric-value" data-student-today-date style="font-size:1rem;">&mdash;</div>
+        <div class="cs-metric-meta">PSTU daily periods (P1&ndash;P7)</div>
+      </div>
+    </section>
+
+    <section class="dashboard-card">
+      <div class="card-header">
+        <div>
+          <h2>Weekly routine</h2>
+          <p>PSTU official periods (<span class="cs-mono">09:00 - 15:45</span>). Status reflects live instructor confirmations and releases (BR-09).</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <div class="tt-view-toggle" role="group" aria-label="Timetable view mode">
+            <button type="button" class="tt-view-btn is-active" id="btn-view-grid" aria-pressed="true">Grid view</button>
+            <button type="button" class="tt-view-btn" id="btn-view-agenda" aria-pressed="false">Day agenda</button>
+          </div>
+          <select data-timetable-day-filter aria-label="Filter by day" style="width:auto;">
+            <option value="all">All Days (Sun - Thu)</option>
+            <option value="Sunday">Sunday</option>
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Accessible Legend (Colour + Border + Icon + Text) -->
+      <div class="tt-legend" aria-label="Schedule status legend">
+        <span class="tt-legend-item tt-state-scheduled" id="legend-scheduled">Scheduled</span>
+        <span class="tt-legend-item tt-state-pending" id="legend-pending">Pending</span>
+        <span class="tt-legend-item tt-state-confirmed" id="legend-confirmed">Confirmed</span>
+        <span class="tt-legend-item tt-state-declined" id="legend-declined">Cancelled / Declined</span>
+        <span class="tt-legend-item tt-state-released" id="legend-released">Auto-Released</span>
+        <span class="tt-legend-item tt-state-makeup" id="legend-makeup">Makeup Class</span>
+      </div>
+
+      <!-- Desktop Weekly Grid: 7 Periods × 5 Weekdays -->
+      <div class="tt-desktop-grid-wrap" id="desktop-grid-wrap" data-auto-responsive="true">
+        <table class="tt-desktop-grid" id="student-weekly-grid">
+          <thead>
+            <tr>
+              <th scope="col">Period</th>
+              <th scope="col">Sunday</th>
+              <th scope="col">Monday</th>
+              <th scope="col">Tuesday</th>
+              <th scope="col">Wednesday</th>
+              <th scope="col">Thursday</th>
+            </tr>
+          </thead>
+          <tbody data-student-grid-body>
+            <tr>
+              <td colspan="6" class="cs-list-empty">Loading timetable...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile / Day-Agenda View -->
+      <div class="tt-mobile-agenda" id="mobile-agenda-wrap" data-auto-responsive="true">
+        <div class="tt-day-tabs" role="tablist" aria-label="Select teaching day" id="student-day-tabs">
+          <button type="button" class="tt-day-tab is-active" role="tab" aria-selected="true" data-agenda-day="Sunday">Sun</button>
+          <button type="button" class="tt-day-tab" role="tab" aria-selected="false" data-agenda-day="Monday">Mon</button>
+          <button type="button" class="tt-day-tab" role="tab" aria-selected="false" data-agenda-day="Tuesday">Tue</button>
+          <button type="button" class="tt-day-tab" role="tab" aria-selected="false" data-agenda-day="Wednesday">Wed</button>
+          <button type="button" class="tt-day-tab" role="tab" aria-selected="false" data-agenda-day="Thursday">Thu</button>
+        </div>
+        <div class="tt-agenda-list" id="student-agenda-list" role="tabpanel">
+          <div class="tt-agenda-empty">Loading schedule...</div>
+        </div>
+      </div>
+
+      <!-- Dedicated Upcoming Makeup / Extra Sessions -->
+      <div class="cs-makeup-section" id="makeup-sessions-container" hidden>
+        <div style="margin-bottom:12px;">
+          <h3 style="font-size:var(--cs-text-h2); margin:0 0 4px;">Upcoming Makeup &amp; Extra Sessions</h3>
+          <p style="font-size:var(--cs-text-xs); color:var(--cs-ink-muted); margin:0;">One-off reserved sessions scheduled for your section with confirmed date and room.</p>
+        </div>
+        <div class="cs-makeup-list" id="makeup-sessions-list"></div>
+      </div>
+    </section>
+  </main>
 
   <script src="../js/config.js"></script>
   <script src="../js/api-client.js"></script>
@@ -165,242 +133,306 @@
   <script src="../js/student-api.js"></script>
   <script src="../js/dashboard.js"></script>
   <script>
-    let currentTimetableView = "matrix";
+    (function () {
+      const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"];
+      const SLOT_TIMES = {
+        1: "09:00 - 09:40",
+        2: "09:45 - 10:25",
+        3: "10:30 - 11:10",
+        4: "11:15 - 11:55",
+        5: "12:00 - 12:40",
+        6: "14:15 - 14:55",
+        7: "15:05 - 15:45"
+      };
+      const SLOTS = [1, 2, 3, 4, 5, 6, 7];
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
+      const STATE_ICONS = {
+        scheduled: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M5.5 2v2M10.5 2v2M2.5 6.5h11"/></svg>',
+        pending: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.25l2 1.25"/></svg>',
+        confirmed: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m5.5 8.2 1.7 1.7 3.3-3.4"/></svg>',
+        declined: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m6 6 4 4M10 6l-4 4"/></svg>',
+        released: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke-dasharray="2.5 2"/><path d="M5.75 8h4.5"/></svg>',
+        makeup: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>',
+        calendar: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M5.5 2v2M10.5 2v2M2.5 6.5h11"/></svg>',
+        room: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5h11M4 13.5V4l4-2 4 2v9.5"/></svg>',
+        user: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.5-3.75 5-3.75s4.4 1.35 5 3.75"/></svg>'
+      };
 
-    document.addEventListener("DOMContentLoaded", async () => {
-      if (window.Auth) {
-        const authorized = await window.Auth.requireRole(["Student", "ClassRepresentative"]);
-        if (!authorized) return;
+      let cachedEntries = [];
+      let cachedMakeup = [];
+      let selectedAgendaDay = DAYS[Math.min(new Date().getDay(), 4)] || "Sunday";
+
+      function escapeHtml(str) {
+        if (!str && str !== 0) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
       }
 
-      const btnMatrix = document.getElementById("btn-view-matrix");
-      const btnCards = document.getElementById("btn-view-cards");
-      const matrixContainer = document.getElementById("matrix-view-container");
-      const cardsContainer = document.getElementById("cards-view-container");
-
-      function setView(view) {
-        currentTimetableView = view;
-        if (view === "matrix") {
-          btnMatrix.style.background = "var(--color-primary)";
-          btnMatrix.style.color = "#fff";
-          btnCards.style.background = "var(--color-surface)";
-          btnCards.style.color = "var(--color-text-secondary)";
-          matrixContainer.style.display = "block";
-          cardsContainer.style.display = "none";
-        } else {
-          btnCards.style.background = "var(--color-primary)";
-          btnCards.style.color = "#fff";
-          btnMatrix.style.background = "var(--color-surface)";
-          btnMatrix.style.color = "var(--color-text-secondary)";
-          matrixContainer.style.display = "none";
-          cardsContainer.style.display = "grid";
+      function getStudentSlotState(entry) {
+        if (entry.isExtra || entry.status === "Makeup") {
+          return { key: "makeup", cls: "tt-state-makeup", label: "Makeup Class" };
         }
-        renderStudentTimetable();
+        if (entry.status === "AutoReleased") {
+          return { key: "released", cls: "tt-state-released", label: "Auto-Released" };
+        }
+        if (entry.isReleased || entry.status === "Declined" || entry.status === "Released") {
+          return { key: "declined", cls: "tt-state-declined", label: "Cancelled" };
+        }
+        if (entry.status === "Confirmed") {
+          return { key: "confirmed", cls: "tt-state-confirmed", label: "Confirmed" };
+        }
+        if (entry.status === "Pending") {
+          return { key: "pending", cls: "tt-state-pending", label: "Pending" };
+        }
+        return { key: "scheduled", cls: "tt-state-scheduled", label: entry.status || "Scheduled" };
       }
 
-      if (btnMatrix) btnMatrix.addEventListener("click", () => setView("matrix"));
-      if (btnCards) btnCards.addEventListener("click", () => setView("cards"));
-
-      if (window.innerWidth <= 768) {
-        setView("cards");
+      function hydrateLegendIcons() {
+        const map = {
+          "legend-scheduled": [STATE_ICONS.scheduled, "Scheduled"],
+          "legend-pending": [STATE_ICONS.pending, "Pending"],
+          "legend-confirmed": [STATE_ICONS.confirmed, "Confirmed"],
+          "legend-declined": [STATE_ICONS.declined, "Cancelled / Declined"],
+          "legend-released": [STATE_ICONS.released, "Auto-Released"],
+          "legend-makeup": [STATE_ICONS.makeup, "Makeup Class"]
+        };
+        Object.entries(map).forEach(([id, [icon, label]]) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = `${icon}<span>${label}</span>`;
+        });
       }
 
-      renderStudentTimetable();
-    });
+      function renderDesktopGrid(selectedDay) {
+        const tbody = document.querySelector("[data-student-grid-body]");
+        const headerRow = document.querySelector("#student-weekly-grid thead tr");
+        if (!tbody || !headerRow) return;
 
-    async function renderStudentTimetable() {
-      const filterSelect = document.querySelector("[data-timetable-day-filter]");
-      const selectedDay = filterSelect ? filterSelect.value : "all";
-      const tbody = document.querySelector("[data-student-matrix-body]");
-      const cardsContainer = document.getElementById("cards-view-container");
-      const makeupContainer = document.getElementById("makeup-sessions-container");
-      const makeupList = document.getElementById("makeup-sessions-list");
+        const visibleDays = selectedDay === "all" ? DAYS : [selectedDay];
+        const allEntries = [...cachedEntries.filter(e => !e.isExtra), ...cachedMakeup.map(m => ({ ...m, isExtra: true }))];
 
-      try {
-        const res = await window.StudentApi.getTimetable(selectedDay);
-        if (!res || !res.success) {
-          console.warn("Could not load timetable");
+        headerRow.innerHTML = '<th scope="col">Period</th>' + visibleDays.map(day => {
+          const sample = cachedEntries.find(e => e.day === day && e.dateLabel);
+          return `<th scope="col">${escapeHtml(day)}${sample ? `<br><span class="cs-mono" style="font-weight:400;font-size:10px;">${escapeHtml(sample.dateLabel)}</span>` : ""}</th>`;
+        }).join("");
+
+        tbody.innerHTML = SLOTS.map(slotNum => {
+          const cells = visibleDays.map(day => {
+            const matches = allEntries.filter(e => e.day === day && Number(e.slotNumber) === slotNum);
+            if (!matches.length) {
+              return '<td><div class="tt-period-empty">&mdash;</div></td>';
+            }
+            const blocks = matches.map(entry => {
+              const st = getStudentSlotState(entry);
+              const code = entry.courseCode || entry.courseId || "";
+              const title = entry.courseName || entry.course || "";
+              return `
+                <div class="tt-block ${st.cls}">
+                  <div class="tt-block-top">
+                    <span class="tt-block-code">${escapeHtml(code)}</span>
+                    <span class="tt-block-state">${STATE_ICONS[st.key]}<span>${escapeHtml(st.label)}</span></span>
+                  </div>
+                  <div class="tt-block-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
+                  <div class="tt-block-meta">${escapeHtml(entry.room || "TBD")} · ${escapeHtml(entry.teacher || "Faculty")}</div>
+                </div>
+              `;
+            }).join("");
+            return `<td>${blocks}</td>`;
+          }).join("");
+
+          return `
+            <tr>
+              <td class="tt-period-cell">
+                <strong>P${slotNum}</strong><br>
+                <span>${escapeHtml(SLOT_TIMES[slotNum])}</span>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderAgenda(day) {
+        const list = document.getElementById("student-agenda-list");
+        if (!list) return;
+
+        document.querySelectorAll("#student-day-tabs .tt-day-tab").forEach(tab => {
+          const active = tab.getAttribute("data-agenda-day") === day;
+          tab.classList.toggle("is-active", active);
+          tab.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        const dayItems = [
+          ...cachedEntries.filter(e => e.day === day && !e.isExtra),
+          ...cachedMakeup.filter(m => m.day === day).map(m => ({ ...m, isExtra: true }))
+        ].sort((a, b) => Number(a.slotNumber) - Number(b.slotNumber));
+
+        if (!dayItems.length) {
+          list.innerHTML = `<div class="tt-agenda-empty">No scheduled classes on ${escapeHtml(day)}.</div>`;
           return;
         }
 
-        const entries = res.data || [];
-        const makeupSessions = res.upcomingMakeupSessions || [];
-        const info = res.studentInfo;
-        const summary = res.summary || {};
-
-        if (info) {
-          const sub = document.querySelector(".page-header p:not(.eyebrow)");
-          if (sub) {
-            sub.textContent = `${info.batch || ''} Batch · Semester ${info.semesterNumber || 4}, Section ${info.sectionName || 'A'} · Reflects live class confirmations and cancellations (BR-09).`;
-          }
-        }
-
-        const elActive = document.querySelector("[data-student-active-count]");
-        const elReleased = document.querySelector("[data-student-released-count]");
-        const elExtra = document.querySelector("[data-student-extra-count]");
-
-        if (elActive) elActive.textContent = String(summary.activeCount || 0).padStart(2, "0");
-        if (elReleased) elReleased.textContent = String(summary.releasedCount || 0).padStart(2, "0");
-        if (elExtra) elExtra.textContent = String(summary.extraCount || 0).padStart(2, "0");
-
-        const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"];
-        const displayDays = selectedDay === "all" ? days : [selectedDay];
-        const slotTimes = {
-          1: "09:00 - 09:40",
-          2: "09:45 - 10:25",
-          3: "10:30 - 11:10",
-          4: "11:15 - 11:55",
-          5: "12:00 - 12:40",
-          6: "14:15 - 14:55",
-          7: "15:05 - 15:45"
-        };
-        const slots = [1, 2, 3, 4, 5, 6, 7];
-
-        // 1. Render Matrix Table (Recurring routine only)
-        if (tbody) {
-          tbody.innerHTML = displayDays.map(day => {
-            const dayEntries = entries.filter(e => e.day === day && !e.isExtra);
-            const dateLabel = dayEntries.length && dayEntries[0].dateLabel ? dayEntries[0].dateLabel : "";
-
-            const cells = slots.map(slotNum => {
-              const match = dayEntries.find(e => e.slotNumber === slotNum);
-              if (!match) return `<td style="color:#cbd5e1; text-align:center; background:#fafbfc;">—</td>`;
-
-              let badgeClass = "success";
-              let badgeText = match.status || "Confirmed";
-              let cellStyle = "background: #f8fafc;";
-              let titleStyle = "color: var(--color-text);";
-
-              if (match.isReleased || match.status === "Released" || match.status === "Declined" || match.status === "AutoReleased") {
-                badgeClass = "danger";
-                badgeText = "Released / Cancelled";
-                cellStyle = "background: #fef2f2; text-decoration: line-through; opacity: 0.75;";
-                titleStyle = "color: var(--color-danger); text-decoration: line-through;";
-              } else if (match.status === "Pending") {
-                badgeClass = "warning";
-                badgeText = "Pending";
-              }
-
-              return `
-                <td style="padding: 8px 10px; ${cellStyle}; vertical-align:top; border-right: 1px solid #f1f5f9; min-width:130px;">
-                  <strong style="${titleStyle}; font-size:11px; display:block;">${escapeHtml(match.courseCode || match.courseId)}</strong>
-                  <small style="color:var(--color-text-secondary); font-size:10px; display:block; white-space:normal; line-height:1.2; margin:2px 0;">${escapeHtml(match.courseName || match.course)}</small>
-                  <div style="font-size:10px; color:var(--color-text-muted);">${escapeHtml(match.room)} &middot; <span style="font-weight:600;">${escapeHtml(match.teacher || 'Faculty')}</span></div>
-                  <span class="status-badge ${badgeClass}" style="font-size:8px; padding:2px 5px; margin-top:4px;">${escapeHtml(badgeText)}</span>
-                </td>
-              `;
-            }).join("");
-
-            return `
-              <tr>
-                <td style="background:var(--color-surface); font-weight:700;">
-                  <strong>${escapeHtml(day)}</strong>
-                  ${dateLabel ? `<small style="display:block; font-size:10px; color:var(--color-text-muted); font-weight:normal;">${escapeHtml(dateLabel)}</small>` : ''}
-                </td>
-                ${cells}
-              </tr>
-            `;
-          }).join("");
-        }
-
-        // 2. Render Responsive Cards View (Recurring routine only)
-        if (cardsContainer) {
-          cardsContainer.innerHTML = displayDays.map(day => {
-            const dayEntries = entries.filter(e => e.day === day && !e.isExtra).sort((a, b) => a.slotNumber - b.slotNumber);
-            const dateLabel = dayEntries.length && dayEntries[0].dateLabel ? dayEntries[0].dateLabel : "";
-
-            const cardsHtml = dayEntries.length ? dayEntries.map(e => {
-              let badgeClass = "success";
-              let badgeText = e.status || "Confirmed";
-              let cardBorder = "border-left: 4px solid var(--color-success);";
-
-              if (e.isReleased || e.status === "Released" || e.status === "Declined" || e.status === "AutoReleased") {
-                badgeClass = "danger";
-                badgeText = "Released / Cancelled";
-                cardBorder = "border-left: 4px solid var(--color-danger); opacity:0.8;";
-              } else if (e.status === "Pending") {
-                badgeClass = "warning";
-                badgeText = "Pending Confirmation";
-                cardBorder = "border-left: 4px solid var(--color-warning);";
-              }
-
-              return `
-                <div style="padding:12px; margin-bottom:8px; border:1px solid var(--color-border); border-radius:8px; ${cardBorder} background:var(--color-surface);">
-                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                    <div>
-                      <span style="font-size:11px; font-weight:700; color:var(--color-primary);">${escapeHtml(e.period)} (${escapeHtml(slotTimes[e.slotNumber] || e.time)})</span>
-                      <strong style="display:block; font-size:13px; margin:2px 0; ${e.isReleased ? 'text-decoration:line-through; color:var(--color-danger);' : ''}">${escapeHtml(e.courseCode || e.courseId)} - ${escapeHtml(e.courseName || e.course)}</strong>
-                    </div>
-                    <span class="status-badge ${badgeClass}" style="font-size:9px;">${escapeHtml(badgeText)}</span>
-                  </div>
-                  <div style="display:flex; gap:16px; margin-top:6px; font-size:11px; color:var(--color-text-muted);">
-                    <span>🏛️ <strong>Room:</strong> ${escapeHtml(e.room)}</span>
-                    <span>👨‍🏫 <strong>Instructor:</strong> ${escapeHtml(e.teacher || 'Faculty')}</span>
-                    ${e.dateLabel ? `<span>📅 <strong>Occurrence:</strong> ${escapeHtml(e.dateLabel)}</span>` : ''}
-                  </div>
-                </div>
-              `;
-            }).join("") : `<p style="color:var(--color-text-muted); font-size:12px;">No scheduled classes for ${escapeHtml(day)}.</p>`;
-
-            return `
-              <div style="padding:16px; border:1px solid var(--color-border); border-radius:10px; background:#fafbfc; margin-bottom:12px;">
-                <h3 style="font-size:14px; margin:0 0 12px; display:flex; align-items:center; gap:8px;">
-                  <span class="status-dot status-dot-success"></span>
-                  <strong>${escapeHtml(day)} Schedule</strong>
-                  ${dateLabel ? `<span style="font-size:11px; color:var(--color-text-muted); font-weight:normal;">(${escapeHtml(dateLabel)})</span>` : ''}
-                  <small style="color:var(--color-text-muted); font-weight:normal; margin-left:auto;">${dayEntries.length} sessions</small>
-                </h3>
-                ${cardsHtml}
+        list.innerHTML = dayItems.map(entry => {
+          const st = getStudentSlotState(entry);
+          const timeText = SLOT_TIMES[entry.slotNumber] || entry.time || "Time TBD";
+          return `
+            <article class="tt-agenda-row ${st.cls}">
+              <div class="tt-agenda-time">
+                <strong>P${escapeHtml(entry.slotNumber)}</strong><br>
+                ${escapeHtml(timeText)}
               </div>
-            `;
-          }).join("");
-        }
-
-        // 3. Render Upcoming Makeup / Extra Sessions separately
-        if (makeupContainer && makeupList) {
-          if (!makeupSessions.length) {
-            makeupContainer.style.display = "none";
-            makeupList.innerHTML = "";
-          } else {
-            makeupContainer.style.display = "block";
-            makeupList.innerHTML = makeupSessions.map(m => `
-              <div style="padding:12px 14px; border:1px solid #bfdbfe; border-left:4px solid var(--color-info, #0284c7); border-radius:8px; background:#f0f9ff; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <div>
-                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:2px;">
-                    <span class="status-badge info" style="font-size:9px; padding:2px 6px;">Extra / Makeup</span>
-                    <strong style="font-size:13px; color:var(--color-text);">${escapeHtml(m.courseCode || m.courseId)} - ${escapeHtml(m.courseName || m.course)}</strong>
-                  </div>
-                  <div style="font-size:11px; color:var(--color-text-secondary); display:flex; gap:16px; flex-wrap:wrap;">
-                    <span>📅 <strong>Date:</strong> ${escapeHtml(m.dateLabel)} (${escapeHtml(m.day)})</span>
-                    <span>⏰ <strong>Period:</strong> ${escapeHtml(m.period)} (${escapeHtml(slotTimes[m.slotNumber] || m.time)})</span>
-                    <span>🏛️ <strong>Room:</strong> ${escapeHtml(m.room)}</span>
-                    <span>👨‍🏫 <strong>Instructor:</strong> ${escapeHtml(m.teacher || 'Faculty')}</span>
-                  </div>
+              <div class="tt-agenda-body">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                  <span class="tt-agenda-title"><span class="cs-mono">${escapeHtml(entry.courseCode || entry.courseId || "")}</span> · ${escapeHtml(entry.courseName || entry.course || "")}</span>
+                  <span class="tt-state-badge ${st.cls}">${STATE_ICONS[st.key]}<span>${escapeHtml(st.label)}</span></span>
                 </div>
-                <span class="status-badge success" style="font-size:9px;">Approved Reservation</span>
+                <div class="tt-agenda-meta">${escapeHtml(entry.room || "TBD")} · ${escapeHtml(entry.teacher || "Faculty")}${entry.dateLabel ? ` · <span class="cs-mono">${escapeHtml(entry.dateLabel)}</span>` : ""}</div>
               </div>
-            `).join("");
-          }
-        }
-
-        if (filterSelect && !filterSelect.dataset.bound) {
-          filterSelect.dataset.bound = "true";
-          filterSelect.addEventListener("change", renderStudentTimetable);
-        }
-      } catch (err) {
-        console.error("Error loading timetable:", err);
+            </article>
+          `;
+        }).join("");
       }
-    }
+
+      function renderMakeupSessions() {
+        const container = document.getElementById("makeup-sessions-container");
+        const list = document.getElementById("makeup-sessions-list");
+        if (!container || !list) return;
+
+        if (!cachedMakeup.length) {
+          container.hidden = true;
+          list.innerHTML = "";
+          return;
+        }
+
+        container.hidden = false;
+        list.innerHTML = cachedMakeup.map(m => `
+          <article class="cs-makeup-item">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:2px;">
+                <span class="tt-state-badge tt-state-makeup">${STATE_ICONS.makeup}<span>Makeup Class</span></span>
+                <span class="cs-makeup-title"><span class="cs-mono">${escapeHtml(m.courseCode || m.courseId || "")}</span> &mdash; ${escapeHtml(m.courseName || m.course || "")}</span>
+              </div>
+              <div class="cs-makeup-meta">
+                <span class="cs-makeup-meta-item cs-mono">${STATE_ICONS.calendar}${escapeHtml(m.dateLabel || "")} (${escapeHtml(m.day || "")})</span>
+                <span class="cs-makeup-meta-item cs-mono">P${escapeHtml(m.slotNumber)} (${escapeHtml(SLOT_TIMES[m.slotNumber] || m.time || "")})</span>
+                <span class="cs-makeup-meta-item">${STATE_ICONS.room}${escapeHtml(m.room || "TBD")}</span>
+                <span class="cs-makeup-meta-item">${STATE_ICONS.user}${escapeHtml(m.teacher || "Faculty")}</span>
+              </div>
+            </div>
+            <span class="status-badge success">Approved Reservation</span>
+          </article>
+        `).join("");
+      }
+
+      function setViewMode(mode) {
+        const btnGrid = document.getElementById("btn-view-grid");
+        const btnAgenda = document.getElementById("btn-view-agenda");
+        const gridWrap = document.getElementById("desktop-grid-wrap");
+        const agendaWrap = document.getElementById("mobile-agenda-wrap");
+        if (!gridWrap || !agendaWrap) return;
+
+        gridWrap.removeAttribute("data-auto-responsive");
+        agendaWrap.removeAttribute("data-auto-responsive");
+
+        if (mode === "grid") {
+          gridWrap.classList.remove("tt-hidden");
+          agendaWrap.classList.add("tt-hidden");
+          if (btnGrid) { btnGrid.classList.add("is-active"); btnGrid.setAttribute("aria-pressed", "true"); }
+          if (btnAgenda) { btnAgenda.classList.remove("is-active"); btnAgenda.setAttribute("aria-pressed", "false"); }
+        } else {
+          gridWrap.classList.add("tt-hidden");
+          agendaWrap.classList.remove("tt-hidden");
+          if (btnAgenda) { btnAgenda.classList.add("is-active"); btnAgenda.setAttribute("aria-pressed", "true"); }
+          if (btnGrid) { btnGrid.classList.remove("is-active"); btnGrid.setAttribute("aria-pressed", "false"); }
+        }
+      }
+
+      async function loadTimetable() {
+        const filterSelect = document.querySelector("[data-timetable-day-filter]");
+        const selectedDay = filterSelect ? filterSelect.value : "all";
+        const gridBody = document.querySelector("[data-student-grid-body]");
+
+        try {
+          const res = await window.StudentApi.getTimetable("all");
+          if (!res || !res.success) {
+            if (gridBody) gridBody.innerHTML = '<tr><td colspan="6" class="cs-list-empty">Could not load timetable data.</td></tr>';
+            return;
+          }
+
+          cachedEntries = res.data || [];
+          cachedMakeup = res.upcomingMakeupSessions || [];
+          const info = res.studentInfo;
+          const summary = res.summary || {};
+
+          const sub = document.getElementById("student-timetable-subtitle");
+          if (sub) {
+            if (info) {
+              sub.textContent = `${info.batch ? `${info.batch} Batch · ` : ""}Semester ${info.semesterNumber || ""}, Section ${info.sectionName || ""} · Live confirmations and cancellations (BR-09).`;
+            } else {
+              sub.textContent = "Live PSTU section routine, confirmations, and cancellations (BR-09).";
+            }
+          }
+
+          const elActive = document.querySelector("[data-student-active-count]");
+          const elReleased = document.querySelector("[data-student-released-count]");
+          const elExtra = document.querySelector("[data-student-extra-count]");
+          const elToday = document.querySelector("[data-student-today-date]");
+
+          if (elActive) elActive.textContent = String(summary.activeCount ?? 0).padStart(2, "0");
+          if (elReleased) elReleased.textContent = String(summary.releasedCount ?? 0).padStart(2, "0");
+          if (elExtra) elExtra.textContent = String(summary.extraCount ?? 0).padStart(2, "0");
+          if (elToday) {
+            const now = new Date();
+            elToday.textContent = now.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" });
+          }
+
+          renderDesktopGrid(selectedDay);
+          renderAgenda(selectedDay !== "all" ? selectedDay : selectedAgendaDay);
+          renderMakeupSessions();
+        } catch (err) {
+          console.error("Error loading timetable:", err);
+          if (gridBody) {
+            gridBody.innerHTML = `<tr><td colspan="6" class="cs-list-empty">Failed to load timetable: ${escapeHtml(err.message || "Server error")}</td></tr>`;
+          }
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", async () => {
+        if (window.Auth) {
+          const authorized = await window.Auth.requireRole(["Student", "ClassRepresentative"]);
+          if (!authorized) return;
+        }
+
+        hydrateLegendIcons();
+
+        document.getElementById("btn-view-grid")?.addEventListener("click", () => setViewMode("grid"));
+        document.getElementById("btn-view-agenda")?.addEventListener("click", () => setViewMode("agenda"));
+
+        document.querySelectorAll("#student-day-tabs .tt-day-tab").forEach(tab => {
+          tab.addEventListener("click", () => {
+            selectedAgendaDay = tab.getAttribute("data-agenda-day") || "Sunday";
+            renderAgenda(selectedAgendaDay);
+          });
+        });
+
+        const filterSelect = document.querySelector("[data-timetable-day-filter]");
+        if (filterSelect) {
+          filterSelect.addEventListener("change", () => {
+            const val = filterSelect.value;
+            renderDesktopGrid(val);
+            if (val !== "all") {
+              selectedAgendaDay = val;
+            }
+            renderAgenda(selectedAgendaDay);
+          });
+        }
+
+        await loadTimetable();
+      });
+    })();
   </script>
 </body>
 </html>

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/student.css">
 </head>
 <body>
   <main class="page-shell">
@@ -26,15 +27,13 @@
           <h2>Available materials</h2>
           <p>Read-only student access · Modification restricted to teacher/admin (BR-12)</p>
         </div>
-        <select aria-label="Filter resources" id="resource-filter-course" style="padding:6px 12px; font-size:12px; border-radius:6px; border:1px solid var(--color-border);">
+        <select aria-label="Filter resources" id="resource-filter-course" style="width:auto;">
           <option value="All">All courses</option>
         </select>
       </div>
 
       <ul class="activity-list" id="student-resource-list">
-        <li class="activity-item" style="color:var(--color-text-muted); padding:24px; text-align:center;">
-          Loading course resources from server...
-        </li>
+        <li class="cs-list-empty">Loading course resources from server...</li>
       </ul>
     </section>
   </main>
@@ -45,6 +44,11 @@
   <script src="../js/student-api.js"></script>
   <script src="../js/dashboard.js"></script>
   <script>
+    const RESOURCE_ICONS = {
+      file: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5h5.5l2.5 2.5v8.5H4V2.5Z"/><path d="M9.5 2.5V5H12"/></svg>',
+      download: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px;"><path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M3 12.5h10"/></svg>'
+    };
+
     document.addEventListener("DOMContentLoaded", async () => {
       if (window.Auth) {
         const authorized = await window.Auth.requireRole(["Student", "ClassRepresentative"]);
@@ -66,7 +70,7 @@
           if (filter && enrolledCourses.length > 0) {
             filter.innerHTML = '<option value="All">All courses</option>' +
               enrolledCourses.map(c => `
-                <option value="${c.offeringId}">${c.courseCode} · ${c.courseTitle}</option>
+                <option value="${escapeHtml(c.offeringId)}">${escapeHtml(c.courseCode)} · ${escapeHtml(c.courseTitle)}</option>
               `).join('');
           }
         } catch (err) {
@@ -76,7 +80,7 @@
 
       async function renderResources() {
         if (!list) return;
-        list.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:24px; text-align:center;">Loading materials...</li>';
+        list.innerHTML = '<li class="cs-list-empty">Loading materials...</li>';
 
         const selected = filter ? filter.value : "All";
         let resources = [];
@@ -109,7 +113,7 @@
           }
 
           if (!resources.length) {
-            list.innerHTML = '<li class="activity-item" style="color:var(--color-text-muted); padding:24px; text-align:center;">No resources found for the selected course filter.</li>';
+            list.innerHTML = '<li class="cs-list-empty">No resources found for the selected course filter.</li>';
             return;
           }
 
@@ -117,7 +121,7 @@
             const title = res.title || res.resourceTitle || "Course Resource";
             const fileType = res.fileType || (res.downloadUrl || res.fileUrl ? (res.downloadUrl || res.fileUrl).split('.').pop().toUpperCase() : 'PDF');
             const size = typeof res.fileSize === "string" ? res.fileSize : (typeof res.fileSize === "number" ? `${(res.fileSize / (1024 * 1024)).toFixed(1)} MB` : 'Material');
-            const courseCode = res.courseCode || res.courseId || "Enrolled Course";
+            const courseCode = res.courseCode || res.courseId || "Course";
             const uploader = res.uploadedByName || res.uploaderName || res.uploadedBy || 'Course Teacher';
             const dateVal = res.uploadedAt || res.createdAt;
             const dateStr = dateVal ? new Date(dateVal).toLocaleDateString() : (res.date || 'Recent');
@@ -128,33 +132,35 @@
             const fileExists = res.fileExists !== false;
 
             return `
-              <li class="activity-item" style="padding:12px 14px; border-bottom:1px solid #edf0f4;">
-                <span class="activity-icon">📄</span>
-                <div style="flex:1;">
-                  <strong style="color:var(--color-text); font-size:13px;">${escapeHtml(title)}</strong>
-                  <small style="display:block; color:var(--color-text-muted); font-size:11px; margin-top:2px;">
-                    ${escapeHtml(fileType)} · ${escapeHtml(size)} · <strong>${escapeHtml(courseCode)}</strong> · Uploaded by ${escapeHtml(uploader)} · ${escapeHtml(dateStr)}
-                  </small>
+              <li class="cs-resource-item">
+                <span class="cs-item-icon">${RESOURCE_ICONS.file}</span>
+                <div class="cs-list-body">
+                  <span class="cs-list-title">${escapeHtml(title)}</span>
+                  <div class="cs-list-meta">
+                    <span class="cs-mono">${escapeHtml(fileType)}</span>
+                    <span class="cs-mono">${escapeHtml(size)}</span>
+                    <span class="cs-mono"><strong>${escapeHtml(courseCode)}</strong></span>
+                    <span>Uploaded by ${escapeHtml(uploader)}</span>
+                    <span class="cs-mono">${escapeHtml(dateStr)}</span>
+                  </div>
                 </div>
                 ${fileExists ? `
-                  <a class="button secondary-button" style="padding:6px 14px; font-size:12px; text-decoration:none;" href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener noreferrer">
-                    ⬇ Download
+                  <a class="button secondary-button" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; font-size:var(--cs-text-xs); text-decoration:none;" href="${escapeHtml(downloadUrl)}" target="_blank" rel="noopener noreferrer">
+                    ${RESOURCE_ICONS.download}<span>Download</span>
                   </a>
                 ` : `
-                  <span style="font-size:11px; color:var(--color-text-muted); padding:6px 12px; border:1px solid #e2e8f0; border-radius:4px;">
-                    Unavailable
-                  </span>
+                  <span class="status-badge info">Unavailable</span>
                 `}
               </li>
             `;
           }).join('');
         } catch (err) {
-          list.innerHTML = `<li class="activity-item" style="color:var(--color-danger, #ef4444); padding:24px; text-align:center;">Failed to load resources: ${escapeHtml(err.message || 'Server error')}</li>`;
+          list.innerHTML = `<li class="cs-list-empty" style="color:var(--cs-danger);">Failed to load resources: ${escapeHtml(err.message || 'Server error')}</li>`;
         }
       }
 
       function escapeHtml(text) {
-        if (!text) return '';
+        if (!text && text !== 0) return '';
         return String(text)
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")

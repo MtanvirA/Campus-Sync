@@ -8,77 +8,40 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/student.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <button class="icon-button mobile-menu-button" data-menu-button aria-label="Open navigation">&#9776;</button>
-      <a class="brand" href="dashboard.html"><span class="brand-mark">CS</span><span class="brand-name">Campus <span>Sync</span></span></a>
-      <div class="topbar-actions">
-        <button class="icon-button" aria-label="Notifications">&#128276;<span class="notification-count" data-notification-count></span></button>
-        <div class="profile-menu">
-          <span class="profile-avatar" data-user-avatar>NA</span>
-          <span class="profile-info">
-            <strong class="profile-name" data-user-name>Student</strong>
-            <span class="profile-role" data-user-role>Enrolled Student</span>
-          </span>
-        </div>
+  <main class="page-shell">
+    <div class="page-header dashboard-intro">
+      <div>
+        <p class="eyebrow">Student workspace</p>
+        <h1>Notifications</h1>
+        <p>Schedule changes, room releases, class updates, and notices affecting your timetable.</p>
+      </div>
+      <div class="quick-actions" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <select id="notif-category-filter" aria-label="Filter notifications by category" style="width:auto;">
+          <option value="All">All Categories</option>
+          <option value="Schedule">Schedule &amp; Cancellations</option>
+          <option value="Notice">Section Notices</option>
+          <option value="Assignment">Assignments</option>
+        </select>
+        <button type="button" class="button secondary-button" id="btn-mark-all-read">Mark all as read</button>
       </div>
     </div>
-  </header>
 
-  <div class="app-layout">
-    <aside class="sidebar">
-      <div class="sidebar-section">
-        <p class="sidebar-label">My workspace</p>
-        <nav class="sidebar-nav">
-          <a class="sidebar-link" href="dashboard.html"><i>◼</i><span>Overview</span></a>
-          <a class="sidebar-link" href="timetable.html"><i>≡</i><span>Timetable</span></a>
-          <a class="sidebar-link" href="courses.html"><i>▦</i><span>My courses</span></a>
-          <a class="sidebar-link" href="assignments.html"><i>□</i><span>Assignments</span></a>
-          <a class="sidebar-link" href="resources.html"><i>📁</i><span>Resources</span></a>
-          <a class="sidebar-link" href="notices.html"><i>!</i><span>Notices</span></a>
-          <a class="sidebar-link active" href="notifications.html"><i>◉</i><span>Notifications</span></a>
-        </nav>
-      </div>
-    </aside>
-
-    <main class="main-content">
-      <div class="content-container">
-        <div class="page-header dashboard-intro">
-          <div>
-            <p class="eyebrow">Student workspace</p>
-            <h1>Notifications</h1>
-            <p>Schedule changes, room releases, class updates, and notices affecting your timetable.</p>
-          </div>
-          <div class="quick-actions" style="display:flex; gap:8px; align-items:center;">
-            <select id="notif-category-filter" style="width:auto; padding:6px 12px; font-size:12px; border-radius:6px; border:1px solid var(--color-border);">
-              <option value="All">All Categories</option>
-              <option value="Schedule">Schedule &amp; Cancellations</option>
-              <option value="Notice">Section Notices</option>
-              <option value="Assignment">Assignments</option>
-            </select>
-            <button class="button secondary-button" id="btn-mark-all-read">Mark all as read</button>
-          </div>
+    <section class="dashboard-card">
+      <div class="card-header">
+        <div>
+          <h2>Recent Notifications</h2>
+          <p>Periodically refreshed in-app academic alerts and timetable updates (BR-10)</p>
         </div>
-
-        <section class="dashboard-card">
-          <div class="card-header">
-            <div>
-              <h2>Recent Notifications</h2>
-              <p>Periodically refreshed in-app academic alerts and timetable updates (BR-10)</p>
-            </div>
-            <span class="status-badge info" id="unread-counter-badge">0 unread</span>
-          </div>
-          <ul class="activity-list" id="student-notification-list">
-            <li class="activity-item" style="padding:24px; text-align:center; color:var(--color-text-muted);">
-              Loading notifications from server...
-            </li>
-          </ul>
-        </section>
+        <span class="status-badge info" id="unread-counter-badge">0 unread</span>
       </div>
-    </main>
-  </div>
+      <ul class="activity-list" id="student-notification-list">
+        <li class="cs-list-empty">Loading notifications from server...</li>
+      </ul>
+    </section>
+  </main>
 
   <script src="../js/config.js"></script>
   <script src="../js/api-client.js"></script>
@@ -86,6 +49,13 @@
   <script src="../js/student-api.js"></script>
   <script src="../js/dashboard.js"></script>
   <script>
+    const NOTIF_ICONS = {
+      notice: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5V6.5l8-3v9l-8-3Z"/><path d="M5.5 10.5 6 13h2l-.5-2"/></svg>',
+      schedule: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M5.5 2v2M10.5 2v2M2.5 6.5h11"/></svg>',
+      warning: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5 14 13H2L8 2.5Z"/><path d="M8 6.5v3M8 11.25h.01"/></svg>',
+      assignment: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="2.5" width="10" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg>'
+    };
+
     document.addEventListener("DOMContentLoaded", async () => {
       if (window.Auth) {
         const authorized = await window.Auth.requireRole(["Student", "ClassRepresentative"]);
@@ -97,34 +67,16 @@
       const unreadBadge = document.getElementById('unread-counter-badge');
       let notifications = [];
 
-      async function loadProfileHeader() {
-        try {
-          const res = await window.StudentApi.getProfile();
-          const p = res && res.data ? res.data : res;
-          if (p) {
-            const nameEl = document.querySelector("[data-user-name]");
-            const roleEl = document.querySelector("[data-user-role]");
-            const avatarEl = document.querySelector("[data-user-avatar]");
-            if (nameEl && p.fullName) nameEl.textContent = p.fullName;
-            if (roleEl && p.sectionName) roleEl.textContent = `${p.batch || ''} · ${p.sectionName}`;
-            if (avatarEl && p.fullName) {
-              const initials = p.fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-              avatarEl.textContent = initials;
-            }
-          }
-        } catch (e) {}
-      }
-
       async function fetchAndRenderNotifications() {
         if (!list) return;
-        list.innerHTML = '<li class="activity-item" style="padding:24px; text-align:center; color:var(--color-text-muted);">Loading notifications...</li>';
+        list.innerHTML = '<li class="cs-list-empty">Loading notifications...</li>';
 
         try {
           const res = await window.StudentApi.getNotifications(100);
           notifications = Array.isArray(res) ? res : (res && res.data ? res.data : []);
           renderList();
         } catch (err) {
-          list.innerHTML = `<li class="activity-item" style="padding:24px; text-align:center; color:var(--color-danger, #ef4444);"><p style="margin-bottom:8px;">Failed to load notifications: ${escapeHtml(err.message || 'Server error')}</p><button type="button" class="button secondary-button" id="retry-student-notifs">Retry</button></li>`;
+          list.innerHTML = `<li class="cs-list-empty" style="color:var(--cs-danger);"><p style="margin:0 0 8px;">Failed to load notifications: ${escapeHtml(err.message || 'Server error')}</p><button type="button" class="button secondary-button" id="retry-student-notifs">Retry</button></li>`;
           document.getElementById('retry-student-notifs')?.addEventListener('click', fetchAndRenderNotifications);
         }
       }
@@ -142,7 +94,7 @@
 
         if (!filtered.length) {
           list.innerHTML = `
-            <li class="activity-item" style="padding:24px; text-align:center; color:var(--color-text-muted);">
+            <li class="cs-list-empty">
               No notifications found for category: ${escapeHtml(selectedCategory)}.
             </li>
           `;
@@ -159,36 +111,40 @@
           const createdAt = n.createdAtDhaka || (n.createdAt ? new Date(n.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }) + " BST" : (n.time || 'Recent'));
           const targetUrl = (n.targetUrl && String(n.targetUrl).startsWith('/')) ? n.targetUrl : null;
 
-          let icon = '📢';
+          let icon = NOTIF_ICONS.notice;
+          let iconMod = 'cs-item-icon--brand';
           let categoryBadge = 'info';
           if (category === 'Schedule' || type === 'schedule') {
-            icon = '🗓️';
+            icon = NOTIF_ICONS.schedule;
+            iconMod = 'cs-item-icon--info';
             categoryBadge = 'info';
           } else if (type === 'cancellation' || type === 'warning' || type === 'danger') {
-            icon = '⚠️';
+            icon = NOTIF_ICONS.warning;
+            iconMod = 'cs-item-icon--warning';
             categoryBadge = 'warning';
           } else if (category === 'Assignment') {
-            icon = '📋';
+            icon = NOTIF_ICONS.assignment;
+            iconMod = 'cs-item-icon--brand';
             categoryBadge = 'success';
           }
 
           return `
-            <li class="activity-item" style="padding:12px 14px; border-bottom:1px solid #edf0f4; border-radius:6px; ${isUnread ? 'background-color: #f8fafc; border-left: 3px solid var(--color-primary);' : ''}">
-              <span class="activity-icon">${icon}</span>
-              <div style="flex:1;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <strong style="color:var(--color-text); font-size:13px;">${escapeHtml(title)}</strong>
+            <li class="cs-notif-item ${isUnread ? 'cs-notif-item--unread' : ''}">
+              <span class="cs-item-icon ${iconMod}">${icon}</span>
+              <div class="cs-list-body">
+                <div class="cs-list-head">
+                  <span class="cs-list-title">${escapeHtml(title)}</span>
                   <div style="display:flex; gap:6px; align-items:center;">
-                    <span class="status-badge ${categoryBadge}" style="font-size:9px;">${escapeHtml(category)}</span>
-                    ${isUnread ? '<span class="status-badge warning" style="font-size:9px;">New</span>' : '<span class="status-badge" style="opacity:0.6; font-size:9px;">Read</span>'}
+                    <span class="status-badge ${categoryBadge}">${escapeHtml(category)}</span>
+                    ${isUnread ? '<span class="status-badge warning">New</span>' : '<span class="status-badge" style="color:var(--cs-ink-muted);">Read</span>'}
                   </div>
                 </div>
-                <p style="margin:4px 0 6px; font-size:12px; color:var(--color-text-secondary); line-height:1.4;">${escapeHtml(message)}</p>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                  <small style="color:var(--color-text-muted); font-size:10px;">${escapeHtml(createdAt)}</small>
+                <p class="cs-list-text">${escapeHtml(message)}</p>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <small class="cs-mono" style="color:var(--cs-ink-muted); font-size:11px;">${escapeHtml(createdAt)}</small>
                   <div style="display:flex; gap:6px; align-items:center;">
-                    ${targetUrl ? `<a class="button secondary-button" style="padding:2px 8px; font-size:10px; text-decoration:none;" href="${escapeHtml(targetUrl)}">Open</a>` : ''}
-                    ${isUnread ? `<button class="button secondary-button" style="padding:2px 8px; font-size:10px;" data-read-single="${id}">Mark read</button>` : ''}
+                    ${targetUrl ? `<a class="button secondary-button" style="padding:3px 10px; font-size:var(--cs-text-xs); text-decoration:none;" href="${escapeHtml(targetUrl)}">Open</a>` : ''}
+                    ${isUnread ? `<button type="button" class="button secondary-button" style="padding:3px 10px; font-size:var(--cs-text-xs);" data-read-single="${escapeHtml(id)}">Mark read</button>` : ''}
                   </div>
                 </div>
               </div>
@@ -196,7 +152,6 @@
           `;
         }).join('');
 
-        // Bind single mark-read buttons
         list.querySelectorAll('[data-read-single]').forEach(btn => {
           btn.addEventListener('click', async (e) => {
             const notifId = e.currentTarget.getAttribute('data-read-single');
@@ -242,7 +197,7 @@
       }
 
       function escapeHtml(text) {
-        if (!text) return '';
+        if (!text && text !== 0) return '';
         return String(text)
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
@@ -251,7 +206,6 @@
           .replace(/'/g, "&#039;");
       }
 
-      await loadProfileHeader();
       await fetchAndRenderNotifications();
     });
   </script>

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/global.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/student.css">
 </head>
 <body>
   <main class="page-shell">
@@ -43,21 +44,21 @@
             </tr>
           </thead>
           <tbody id="student-asg-tbody">
-            <tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">Loading assignments...</td></tr>
+            <tr><td colspan="5" class="cs-list-empty">Loading assignments...</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
     <!-- Submission Modal -->
-    <dialog id="submission-dialog" data-testid="submission-dialog" class="modern-dialog" style="max-width:500px; padding:24px; border-radius:12px; border:1px solid var(--color-border);">
-      <h2 id="modal-asg-title" style="margin-top:0;">Submit Assignment</h2>
-      <p id="modal-asg-meta" style="font-size:13px; color:var(--color-text-secondary);"></p>
-      
-      <div id="modal-late-warning" style="display:none; padding:10px 14px; background:#fef2f2; border:1px solid #f87171; border-radius:6px; color:#991b1b; font-size:13px; margin-bottom:12px;">
-        ⚠️ <strong>Submission Deadline Passed (BR-11):</strong> Late submission is blocked unless an instructor extension has been granted.
+    <dialog id="submission-dialog" data-testid="submission-dialog" class="cs-student-dialog">
+      <h2 id="modal-asg-title" style="margin:0 0 4px;">Submit Assignment</h2>
+      <p id="modal-asg-meta" class="cs-mono" style="margin:0 0 12px; font-size:var(--cs-text-xs); color:var(--cs-ink-muted);"></p>
+
+      <div id="modal-late-warning" class="cs-inline-alert cs-inline-alert--danger" style="display:none;">
+        <strong>Submission Deadline Passed (BR-11):</strong> Late submission is blocked unless an instructor extension has been granted.
       </div>
-      <div id="modal-error-msg" style="display:none; padding:10px 14px; background:#fef2f2; border:1px solid #f87171; border-radius:6px; color:#991b1b; font-size:13px; margin-bottom:12px;"></div>
+      <div id="modal-error-msg" class="cs-inline-alert cs-inline-alert--danger" style="display:none;"></div>
 
       <form id="submission-form" class="stack-form">
         <label for="submission-text">Submission Notes
@@ -65,7 +66,7 @@
         </label>
         <label for="submission-file">Attachment File (Optional, max 15 MB)
           <input type="file" id="submission-file" data-testid="submission-file" accept=".pdf,.docx,.pptx,.xlsx,.zip,.txt,.c,.cpp,.h,.java,.py,.cs">
-          <small style="display:block; margin-top:4px; color:var(--color-text-muted); font-size:12px;">
+          <small style="display:block; margin-top:4px; color:var(--cs-ink-muted); font-size:var(--cs-text-xs);">
             Allowed formats: PDF, DOCX, PPTX, XLSX, ZIP, TXT, C, C++, H, Java, Python, C# (up to 15 MB).
           </small>
         </label>
@@ -110,7 +111,7 @@
           if (filterSelect && enrolledCourses.length > 0) {
             filterSelect.innerHTML = '<option value="All">All courses</option>' +
               enrolledCourses.map(c => `
-                <option value="${c.offeringId}">${c.courseCode} · ${c.courseTitle}</option>
+                <option value="${escapeHtml(c.offeringId)}">${escapeHtml(c.courseCode)} · ${escapeHtml(c.courseTitle)}</option>
               `).join('');
           }
         } catch (err) {
@@ -120,7 +121,7 @@
 
       async function renderAssignments() {
         if (!tbody) return;
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">Loading assignments from server...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="cs-list-empty">Loading assignments from server...</td></tr>';
 
         const selectedCourse = filterSelect ? filterSelect.value : "All";
         let assignments = [];
@@ -155,55 +156,60 @@
           currentAssignments = assignments;
 
           if (!assignments.length) {
-            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--color-text-muted);">No assignments found.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="cs-list-empty">No assignments found for the selected filter.</td></tr>';
             return;
           }
 
+          const nowMs = Date.now();
+
           tbody.innerHTML = assignments.map(asg => {
             const id = asg.assignmentId || asg.id;
-            const isSubmitted = asg.hasSubmitted;
-            const isPastDeadline = asg.isPastDeadline;
-            const hasExtension = asg.hasApprovedExtension;
+            const isSubmitted = Boolean(asg.hasSubmitted);
+            const isPastDeadline = Boolean(asg.isPastDeadline);
+            const hasExtension = Boolean(asg.hasApprovedExtension);
             const effectiveDate = asg.effectiveDeadline ? new Date(asg.effectiveDeadline) : (asg.deadline ? new Date(asg.deadline) : null);
-            const dateStr = effectiveDate ? effectiveDate.toLocaleString() : (asg.formattedDeadline || 'No deadline');
+            const hasValidDate = effectiveDate && !Number.isNaN(effectiveDate.getTime());
+            const dateStr = hasValidDate ? effectiveDate.toLocaleString() : (asg.formattedDeadline || 'No deadline');
 
             let statusBadge = '';
             if (isSubmitted) {
-              statusBadge = `<span class="status-badge success">Submitted</span>`;
+              statusBadge = '<span class="status-badge success">Submitted</span>';
             } else if (isPastDeadline && !hasExtension) {
-              statusBadge = `<span class="status-badge danger">Overdue (Blocked)</span>`;
+              statusBadge = '<span class="status-badge danger">Overdue (Blocked)</span>';
             } else if (isPastDeadline && hasExtension) {
-              statusBadge = `<span class="status-badge warning">Extension Active</span>`;
+              statusBadge = '<span class="status-badge warning">Extension Active</span>';
+            } else if (hasValidDate && (effectiveDate.getTime() - nowMs) <= 48 * 60 * 60 * 1000) {
+              statusBadge = '<span class="status-badge warning">Due soon</span>';
             } else {
-              statusBadge = `<span class="status-badge warning">Due soon</span>`;
+              statusBadge = '<span class="status-badge info">Upcoming</span>';
             }
 
             let actionBtn = '';
             if (isSubmitted) {
               const statusText = asg.marksAwarded != null ? `Graded: ${asg.marksAwarded}/${asg.maxMarks}` : 'Submitted';
               if (!isPastDeadline || hasExtension) {
-                actionBtn = `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><span style="font-size:12px; color:var(--color-text-muted);">${escapeHtml(statusText)}</span><button class="button secondary-button" style="padding:4px 10px; font-size:12px;" onclick="window.openSubmitModal(${id}, '${escapeJs(asg.title)}', '${escapeJs(asg.courseCode || '')}', '${escapeJs(dateStr)}', ${isPastDeadline}, ${hasExtension})">Resubmit</button></div>`;
+                actionBtn = `<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><span style="font-size:var(--cs-text-xs); color:var(--cs-ink-muted);">${escapeHtml(statusText)}</span><button type="button" class="button secondary-button" style="padding:4px 10px; font-size:var(--cs-text-xs);" onclick="window.openSubmitModal(${Number(id)}, '${escapeJs(asg.title)}', '${escapeJs(asg.courseCode || '')}', '${escapeJs(dateStr)}', ${isPastDeadline}, ${hasExtension})">Resubmit</button></div>`;
               } else {
-                actionBtn = `<span style="font-size:12px; color:var(--color-text-muted);">${escapeHtml(statusText)}</span>`;
+                actionBtn = `<span style="font-size:var(--cs-text-xs); color:var(--cs-ink-muted);">${escapeHtml(statusText)}</span>`;
               }
             } else if (isPastDeadline && !hasExtension) {
-              actionBtn = `<span style="font-size:12px; color:var(--color-danger, #ef4444); font-weight:600;">Deadline Passed</span>`;
+              actionBtn = `<span style="font-size:var(--cs-text-xs); color:var(--cs-danger); font-weight:600;">Deadline Passed</span>`;
             } else {
-              actionBtn = `<button class="button" style="padding:4px 10px; font-size:12px;" onclick="window.openSubmitModal(${id}, '${escapeJs(asg.title)}', '${escapeJs(asg.courseCode || '')}', '${escapeJs(dateStr)}', ${isPastDeadline}, ${hasExtension})">Submit</button>`;
+              actionBtn = `<button type="button" class="button" style="padding:4px 10px; font-size:var(--cs-text-xs);" onclick="window.openSubmitModal(${Number(id)}, '${escapeJs(asg.title)}', '${escapeJs(asg.courseCode || '')}', '${escapeJs(dateStr)}', ${isPastDeadline}, ${hasExtension})">Submit</button>`;
             }
 
             return `
               <tr>
-                <td><strong>${escapeHtml(asg.title)}</strong><span class="course-code">${escapeHtml(asg.description || '')}</span></td>
-                <td>${escapeHtml(asg.courseCode || '')}</td>
-                <td>${escapeHtml(dateStr)}</td>
+                <td><strong>${escapeHtml(asg.title)}</strong>${asg.description ? `<span class="course-code">${escapeHtml(asg.description)}</span>` : ''}</td>
+                <td class="cs-mono">${escapeHtml(asg.courseCode || '')}</td>
+                <td class="cs-mono">${escapeHtml(dateStr)}</td>
                 <td>${statusBadge}</td>
                 <td>${actionBtn}</td>
               </tr>
             `;
           }).join('');
         } catch (err) {
-          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--color-danger, #ef4444);">Failed to load assignments: ${escapeHtml(err.message || 'Server error')}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="cs-list-empty" style="color:var(--cs-danger);">Failed to load assignments: ${escapeHtml(err.message || 'Server error')}</td></tr>`;
         }
       }
 
@@ -211,7 +217,7 @@
         activeAsgId = id;
         document.getElementById('modal-asg-title').textContent = `Submit: ${title} (${course})`;
         document.getElementById('modal-asg-meta').textContent = `Deadline: ${deadline}`;
-        
+
         const lateWarning = document.getElementById('modal-late-warning');
         if (modalError) modalError.style.display = 'none';
 
@@ -263,7 +269,7 @@
             if (window.UiUtils && window.UiUtils.showToast) {
               window.UiUtils.showToast(`Assignment submitted (${receiptTime}${fileInfo}).`);
             } else {
-              alert(`✓ Assignment submitted successfully (${receiptTime}${fileInfo}).`);
+              alert(`Assignment submitted successfully (${receiptTime}${fileInfo}).`);
             }
             await renderAssignments();
           } catch (err) {
@@ -282,7 +288,7 @@
       }
 
       function escapeHtml(text) {
-        if (!text) return '';
+        if (!text && text !== 0) return '';
         return String(text)
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
@@ -293,7 +299,7 @@
 
       function escapeJs(text) {
         if (!text) return '';
-        return String(text).replace(/'/g, "\\'").replace(/"/g, '\\"');
+        return String(text).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, '\\"');
       }
 
       if (filterSelect) {
