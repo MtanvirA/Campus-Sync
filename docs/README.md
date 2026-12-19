@@ -37,6 +37,7 @@ This directory contains the organized technical, product, operational, and verif
 ### 5. Verification & Status Reports (`reports/`)
 - [FINAL_PROJECT_STATUS.md](reports/FINAL_PROJECT_STATUS.md) — Overall project status, architecture dossier, and release readiness.
 - [FUNCTIONAL_SPRINT_FINAL_REPORT.md](reports/FUNCTIONAL_SPRINT_FINAL_REPORT.md) — Consolidated functional sprint report and verification evidence.
+- [REPOSITORY_CLEANUP_REPORT.md](REPOSITORY_CLEANUP_REPORT.md) — Repository cleanup, reorganization, size analysis, and GitHub synchronization report.
 
 ### 6. Archive (`archive/`)
 - [RESTORATION_AUDIT.md](archive/RESTORATION_AUDIT.md) — Historical forensic restoration audit.
